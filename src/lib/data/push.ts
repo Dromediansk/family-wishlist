@@ -1,7 +1,6 @@
 import "server-only";
 
-import type { Locale } from "@/i18n/config";
-import { isLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import { asUserId, type GroupId, type UserId } from "@/lib/ids";
 import { getSupabase } from "@/lib/supabase";
 import type { Viewer } from "@/lib/types";
@@ -18,10 +17,9 @@ export type PushSubscriptionInput = {
   keys: { p256dh: string; auth: string };
 };
 
+/** Already in the shape `web-push` sends to, plus the language to word it in. */
 export type StoredSubscription = {
-  endpoint: string;
-  p256dh: string;
-  auth: string;
+  subscription: PushSubscriptionInput;
   locale: Locale;
 };
 
@@ -115,10 +113,11 @@ export async function subscriptionsOf(
     const userId = asUserId(row.user_id);
     const list = byUser.get(userId) ?? [];
     list.push({
-      endpoint: row.endpoint,
-      p256dh: row.p256dh,
-      auth: row.auth,
-      locale: isLocale(row.locale) ? row.locale : "sk",
+      subscription: {
+        endpoint: row.endpoint,
+        keys: { p256dh: row.p256dh, auth: row.auth },
+      },
+      locale: isLocale(row.locale) ? row.locale : DEFAULT_LOCALE,
     });
     byUser.set(userId, list);
   }
@@ -138,11 +137,8 @@ export async function membersOf(
 
   if (error) throw error;
 
-  return [
-    ...new Set(
-      ((data ?? []) as { user_id: string }[]).map((row) =>
-        asUserId(row.user_id),
-      ),
-    ),
-  ];
+  // Somebody in two of these groups comes back twice; `pushRecipients` dedupes.
+  return ((data ?? []) as { user_id: string }[]).map((row) =>
+    asUserId(row.user_id),
+  );
 }

@@ -1,4 +1,5 @@
 import { subscribePush, unsubscribePush } from "@/app/actions/push";
+import { isIos, isStandalone } from "@/lib/browser";
 
 /**
  * The browser half of push: feature detection, and the three things a browser
@@ -19,14 +20,14 @@ export function pushSupported(): boolean {
 }
 
 /**
- * iOS gives a web page push only once it is installed to the Home Screen and
- * opened from there — the same split `InstallPrompt` makes.
+ * What the notifications switch can offer here: push itself, an explanation
+ * (iOS gives a page push only once it is installed to the Home Screen), or
+ * nothing — no VAPID key for this deployment, or no push in this browser.
  */
-export function isIosOutsideStandalone(): boolean {
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) &&
-    !window.matchMedia("(display-mode: standalone)").matches
-  );
+export function pushMode(): "push" | "ios" | null {
+  if (!VAPID_PUBLIC_KEY) return null;
+  if (pushSupported()) return "push";
+  return isIos() && !isStandalone() ? "ios" : null;
 }
 
 /** This browser's subscription, or null — without registering anything. */

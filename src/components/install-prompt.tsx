@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState } from "react";
 import { DownloadIcon, ShareIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { isIos, isStandalone, useBrowserFlag } from "@/lib/browser";
 
 const DISMISSED_KEY = "install_prompt_dismissed";
 
@@ -12,16 +13,6 @@ const DISMISSED_KEY = "install_prompt_dismissed";
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
 };
-
-const neverChanges = () => () => {};
-
-/**
- * Reads a browser-only value that never changes for the life of the page. SSR
- * and first hydration both see `false`, so there is nothing to mismatch.
- */
-function useBrowserFlag(read: () => boolean) {
-  return useSyncExternalStore(neverChanges, read, () => false);
-}
 
 /**
  * Nudge to add the app to the home screen. Two paths: Chrome fires
@@ -43,12 +34,8 @@ export function InstallPrompt() {
     () => localStorage.getItem(DISMISSED_KEY) === "1",
   );
   // Already installed — this *is* the app.
-  const isStandalone = useBrowserFlag(
-    () => window.matchMedia("(display-mode: standalone)").matches,
-  );
-  const isIOS = useBrowserFlag(() =>
-    /iPad|iPhone|iPod/.test(navigator.userAgent),
-  );
+  const standalone = useBrowserFlag(isStandalone);
+  const isIOS = useBrowserFlag(isIos);
 
   useEffect(() => {
     function onBeforeInstallPrompt(event: Event) {
@@ -72,7 +59,7 @@ export function InstallPrompt() {
     dismiss();
   }
 
-  if (dismissed || previouslyDismissed || isStandalone) return null;
+  if (dismissed || previouslyDismissed || standalone) return null;
   if (!installEvent && !isIOS) return null;
 
   return (

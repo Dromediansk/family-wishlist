@@ -2,7 +2,7 @@ import { createTranslator } from "next-intl";
 
 import type { Locale } from "@/i18n/config";
 import { activityHref } from "@/lib/activity";
-import type { UserId } from "@/lib/ids";
+import type { GroupId, UserId } from "@/lib/ids";
 import type { ActivityItem } from "@/lib/types";
 
 import en from "../../messages/en.json";
@@ -24,14 +24,20 @@ export type PushMessage = {
 };
 
 /**
- * An action, with the people it involves — which is exactly who must never be
- * told about it.
+ * Something that just happened, as the action that did it names it: the row
+ * it wrote, the people involved — exactly who must never be told about it —
+ * and, for a new wish, the groups it was tagged for.
  */
-export type PushTrigger =
-  | { kind: "wish-added"; ownerId: UserId }
-  | { kind: "wish-claimed"; ownerId: UserId; claimerId: UserId }
-  | { kind: "wish-fulfilled"; ownerId: UserId; giverId: UserId }
-  | { kind: "member-joined"; memberId: UserId };
+export type PushEvent =
+  | { kind: "wish-added"; wishId: string; ownerId: UserId; groupIds: GroupId[] }
+  | { kind: "wish-claimed"; wishId: string; ownerId: UserId; claimerId: UserId }
+  | {
+      kind: "wish-fulfilled";
+      recordId: string;
+      ownerId: UserId;
+      giverId: UserId;
+    }
+  | { kind: "member-joined"; groupId: GroupId; memberId: UserId };
 
 /**
  * PRIVACY-RULE: a claim is never pushed to the owner of the wish.
@@ -41,29 +47,28 @@ export type PushTrigger =
  * never hears about a claim, and a handed-over gift goes to its owner alone.
  *
  * This only narrows; it never widens. Each survivor still has to have the
- * event appear in their own bell (`getActivityItem`) before anything is sent.
+ * event appear in their own bell (`getActivityItemFor`) before anything is sent.
  */
 export function pushRecipients(
-  trigger: PushTrigger,
+  event: PushEvent,
   candidates: readonly UserId[],
 ): UserId[] {
   const unique = [...new Set(candidates)];
 
-  switch (trigger.kind) {
+  switch (event.kind) {
     case "wish-added":
-      return unique.filter((id) => id !== trigger.ownerId);
+      return unique.filter((id) => id !== event.ownerId);
     case "wish-claimed":
       return unique.filter(
-        (id) => id !== trigger.ownerId && id !== trigger.claimerId,
+        (id) => id !== event.ownerId && id !== event.claimerId,
       );
     case "wish-fulfilled":
       // The giver pressed the button, so the owner is the only one left.
-      return trigger.ownerId !== trigger.giverId &&
-        unique.includes(trigger.ownerId)
-        ? [trigger.ownerId]
-        : [];
+      return unique.filter(
+        (id) => id === event.ownerId && id !== event.giverId,
+      );
     case "member-joined":
-      return unique.filter((id) => id !== trigger.memberId);
+      return unique.filter((id) => id !== event.memberId);
   }
 }
 

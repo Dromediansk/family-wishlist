@@ -18,12 +18,14 @@ import {
   type ClaimActivityRow,
   type MembershipActivityRow,
 } from "@/lib/activity";
+import { viewerFor } from "@/lib/data/access";
 import { getPeerGroups, getPeerNames } from "@/lib/data/members";
 import {
   FULFILLED_ACTIVITY_COLUMNS,
   type FulfilledActivityRow,
 } from "@/lib/fulfilled";
 import { asGroupId, asUserId, type GroupId, type UserId } from "@/lib/ids";
+import type { PushEvent } from "@/lib/push";
 import { getSupabase } from "@/lib/supabase";
 import type { ActivityItem, GroupRef, Viewer } from "@/lib/types";
 import {
@@ -340,76 +342,77 @@ export const getActivity = cache(
 );
 
 /**
- * One thing that just happened, named by the action that did it. Push works
- * the other way round from the bell — an action decides whom to tell — so it
- * names the row it wrote and asks each recipient's feed for just that row.
- */
-export type ActivityEvent =
-  | { kind: "wish-added"; wishId: string }
-  | { kind: "wish-claimed"; wishId: string }
-  | { kind: "wish-fulfilled"; recordId: string }
-  | { kind: "member-joined"; groupId: GroupId; memberId: UserId };
-
-/**
- * PRIVACY-RULE: the line this reader's own bell would show for one event, or
+ * PRIVACY-RULE: the line this person's own bell would show for one event, or
  * null when their bell would show none — the claim query with both of its
  * filters, and `toClaimActivity` after it, exactly as `getActivity` runs them.
  *
- * Every query here is the bell's own, narrowed by one `.eq` to the row the
- * action just wrote, so a push can never say more than the bell, or say it to
- * somebody the bell would not. docs/decisions/push-notifications.md
+ * Push works the other way round from the bell: an action names the row it
+ * wrote and asks each recipient's feed for just that row. Every query here is
+ * the bell's own, narrowed by one `.eq`, so a push can never say more than the
+ * bell, or say it to somebody the bell would not. The recipient's `Viewer` is
+ * built and used here and never handed out. docs/decisions/push-notifications.md
  */
-export async function getActivityItem(
-  viewer: Viewer,
-  event: ActivityEvent,
+export async function getActivityItemFor(
+  userId: UserId,
+  event: PushEvent,
 ): Promise<ActivityItem | null> {
-  if (viewer.groups.length === 0) return null;
+  const viewer = await viewerFor(userId);
+  if (!viewer || viewer.groups.length === 0) return null;
 
   const since = activityWindowStart(new Date());
   const others = othersVisibleTo(viewer);
 
+  let items: (ActivityItem | null)[];
   switch (event.kind) {
-    case "wish-added": {
-      if (others.length === 0) return null;
-      const rows = rowsOf<AddedActivityRow & WishGroupsEmbed>(
-        await addedWishesQuery(viewer, since, others).eq("id", event.wishId),
-      );
-      return (
-        mapAdded(
-          rows,
-          viewer,
-          getPeerNames(viewer),
-          getPeerGroups(viewer),
-        )[0] ?? null
-      );
-    }
+    case "wish-added":
     case "wish-claimed": {
       if (others.length === 0) return null;
-      const rows = rowsOf<ClaimActivityRow & WishGroupsEmbed>(
-        await claimedWishesQuery(viewer, since, others).eq("id", event.wishId),
-      );
-      return (
-        mapClaimed(
-          rows,
-          viewer,
-          getPeerNames(viewer),
-          getPeerGroups(viewer),
-        )[0] ?? null
-      );
+      const names = getPeerNames(viewer);
+      const peerGroups = getPeerGroups(viewer);
+      items =
+        event.kind === "wish-added"
+          ? mapAdded(
+              rowsOf(
+                await addedWishesQuery(viewer, since, others).eq(
+                  "id",
+                  event.wishId,
+                ),
+              ),
+              viewer,
+              names,
+              peerGroups,
+            )
+          : mapClaimed(
+              rowsOf(
+                await claimedWishesQuery(viewer, since, others).eq(
+                  "id",
+                  event.wishId,
+                ),
+              ),
+              viewer,
+              names,
+              peerGroups,
+            );
+      break;
     }
-    case "wish-fulfilled": {
-      const rows = rowsOf<FulfilledActivityRow>(
-        await fulfilledGiftsQuery(viewer, since).eq("id", event.recordId),
+    case "wish-fulfilled":
+      items = mapFulfilled(
+        rowsOf(
+          await fulfilledGiftsQuery(viewer, since).eq("id", event.recordId),
+        ),
+        viewer,
       );
-      return mapFulfilled(rows, viewer)[0] ?? null;
-    }
-    case "member-joined": {
-      const rows = rowsOf<JoinedRow>(
-        await joinedMembersQuery(viewer, since)
-          .eq("group_id", event.groupId)
-          .eq("user_id", event.memberId),
+      break;
+    case "member-joined":
+      items = mapJoined(
+        rowsOf(
+          await joinedMembersQuery(viewer, since)
+            .eq("group_id", event.groupId)
+            .eq("user_id", event.memberId),
+        ),
+        viewer,
       );
-      return mapJoined(rows, viewer)[0] ?? null;
-    }
+      break;
   }
+  return items[0] ?? null;
 }

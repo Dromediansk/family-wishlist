@@ -17,9 +17,8 @@ import type { ActionResult } from "@/lib/types";
  * Message keys, not sentences. docs/decisions/language.md
  */
 const endpointSchema = z
-  .url("pushInvalid")
-  .max(2048, "pushInvalid")
-  .refine((value) => value.startsWith("https://"), "pushInvalid");
+  .url({ protocol: /^https$/, error: "pushInvalid" })
+  .max(2048, "pushInvalid");
 
 const subscriptionSchema = z.object({
   endpoint: endpointSchema,

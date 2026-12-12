@@ -33,12 +33,13 @@ const BADGE_MAX = 9;
 
 function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
   const t = useTranslations("activity");
+  const href = activityHref(item);
 
   switch (item.kind) {
     case "wish-added":
       return (
         <Row
-          href={activityHref(item)}
+          href={href}
           label={t("wishAdded")}
           title={item.title}
           detail={item.owner.name}
@@ -50,7 +51,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
     case "wish-claimed":
       return (
         <Row
-          href={activityHref(item)}
+          href={href}
           label={t("wishClaimed")}
           title={item.title}
           detail={
@@ -69,7 +70,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
     case "wish-fulfilled":
       return (
         <Row
-          href={activityHref(item)}
+          href={href}
           label={t("wishFulfilled")}
           title={item.title}
           detail={t("wishFulfilledDetail", {
@@ -84,7 +85,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
     case "member-joined":
       return (
         <Row
-          href={activityHref(item)}
+          href={href}
           label={t("memberJoined")}
           title={item.member.name}
           groupNames={[item.group.name]}

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/i18n/config";
 import { toClaimActivity } from "@/lib/activity";
 import { asGroupId, asUserId } from "@/lib/ids";
-import { pushFor, pushRecipients } from "@/lib/push";
+import { pushFor, pushRecipients, type PushEvent } from "@/lib/push";
 import type { ActivityItem, GroupRef } from "@/lib/types";
 
 import en from "../../messages/en.json";
@@ -127,52 +127,59 @@ describe("pushFor", () => {
   });
 });
 
+const ADDED_EVENT: PushEvent = {
+  kind: "wish-added",
+  wishId: WISH_ID,
+  ownerId: ZUZANA,
+  groupIds: [RODINA.id],
+};
+const CLAIMED_EVENT: PushEvent = {
+  kind: "wish-claimed",
+  wishId: WISH_ID,
+  ownerId: ZUZANA,
+  claimerId: PETER,
+};
+const FULFILLED_EVENT: PushEvent = {
+  kind: "wish-fulfilled",
+  recordId: "88888888-8888-4888-8888-888888888888",
+  ownerId: ZUZANA,
+  giverId: PETER,
+};
+const JOINED_EVENT: PushEvent = {
+  kind: "member-joined",
+  groupId: RODINA.id,
+  memberId: JAN,
+};
+
 describe("pushRecipients", () => {
   const everyone = [ZUZANA, PETER, EVA, JAN];
 
   it("tells everyone but the owner about a new wish", () => {
-    expect(
-      pushRecipients({ kind: "wish-added", ownerId: ZUZANA }, everyone),
-    ).toEqual([PETER, EVA, JAN]);
+    expect(pushRecipients(ADDED_EVENT, everyone)).toEqual([PETER, EVA, JAN]);
   });
 
   it("never tells the owner, nor the claimer, about a claim", () => {
-    expect(
-      pushRecipients(
-        { kind: "wish-claimed", ownerId: ZUZANA, claimerId: PETER },
-        everyone,
-      ),
-    ).toEqual([EVA, JAN]);
+    expect(pushRecipients(CLAIMED_EVENT, everyone)).toEqual([EVA, JAN]);
   });
 
   it("tells only the owner about a handed-over gift", () => {
-    expect(
-      pushRecipients(
-        { kind: "wish-fulfilled", ownerId: ZUZANA, giverId: PETER },
-        everyone,
-      ),
-    ).toEqual([ZUZANA]);
+    expect(pushRecipients(FULFILLED_EVENT, everyone)).toEqual([ZUZANA]);
   });
 
   it("tells nobody about a gift when the owner has no subscription", () => {
-    expect(
-      pushRecipients(
-        { kind: "wish-fulfilled", ownerId: ZUZANA, giverId: PETER },
-        [PETER, EVA],
-      ),
-    ).toEqual([]);
+    expect(pushRecipients(FULFILLED_EVENT, [PETER, EVA])).toEqual([]);
   });
 
   it("tells everyone but the newcomer about a join", () => {
-    expect(
-      pushRecipients({ kind: "member-joined", memberId: JAN }, everyone),
-    ).toEqual([ZUZANA, PETER, EVA]);
+    expect(pushRecipients(JOINED_EVENT, everyone)).toEqual([
+      ZUZANA,
+      PETER,
+      EVA,
+    ]);
   });
 
   it("counts somebody in two of the groups once", () => {
-    expect(
-      pushRecipients({ kind: "wish-added", ownerId: ZUZANA }, [PETER, PETER]),
-    ).toEqual([PETER]);
+    expect(pushRecipients(ADDED_EVENT, [PETER, PETER])).toEqual([PETER]);
   });
 });
 

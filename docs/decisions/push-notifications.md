@@ -38,9 +38,10 @@ anything the bell has not already decided:
 3. `pushRecipients` (`src/lib/push.ts`, pure, tested) narrows them: nobody hears
    about their own action, the owner never hears about a claim, and a
    handed-over gift goes to its owner alone.
-4. For each survivor, `viewerFor` (`src/lib/data/access.ts`) builds the `Viewer`
-   they would be, and `getActivityItem` (`src/lib/data/activity.ts`) runs **the
-   bell's own query** for that one row and maps it through **the bell's own
+4. For each survivor, `getActivityItemFor` (`src/lib/data/activity.ts`) builds
+   the `Viewer` they would be through `viewerFor` (`src/lib/data/access.ts`) —
+   which never leaves the data layer — and runs **the bell's own query** for
+   that one row and maps it through **the bell's own
    mappers** — `labelGroup`, `toAddedActivity`, `toClaimActivity` and the rest.
    If their bell would show nothing, nothing is sent. The claim query's two
    filters and `toClaimActivity`'s refusal therefore guard push exactly as they

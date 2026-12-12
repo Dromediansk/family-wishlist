@@ -1,27 +1,26 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { BellOffIcon, BellRingIcon, LoaderCircleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useBrowserValue } from "@/lib/browser";
 import {
-  VAPID_PUBLIC_KEY,
   currentSubscription,
-  isIosOutsideStandalone,
-  pushSupported,
+  pushMode,
   turnPushOff,
   turnPushOn,
 } from "@/lib/push-client";
 
-type Note = "denied" | "ios" | "failed" | null;
+/** Each explanation the switch can show under itself. */
+const NOTE_KEY = {
+  denied: "notificationsDenied",
+  ios: "notificationsIos",
+  failed: "notificationsFailed",
+} as const;
 
-const neverChanges = () => () => {};
-
-/** Browser-only facts that never change for the life of the page. */
-function useBrowserFlag(read: () => boolean) {
-  return useSyncExternalStore(neverChanges, read, () => false);
-}
+type Note = keyof typeof NOTE_KEY;
 
 /**
  * The account menu's notifications switch. Hidden when this deployment has no
@@ -34,19 +33,14 @@ function useBrowserFlag(read: () => boolean) {
  */
 export function NotificationsItem() {
   const t = useTranslations("account");
-  const supported = useBrowserFlag(
-    () => Boolean(VAPID_PUBLIC_KEY) && pushSupported(),
-  );
-  const iosOutside = useBrowserFlag(
-    () => Boolean(VAPID_PUBLIC_KEY) && isIosOutsideStandalone(),
-  );
+  const mode = useBrowserValue(pushMode, null);
 
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<Note>(null);
+  const [note, setNote] = useState<Note | null>(null);
 
   useEffect(() => {
-    if (!supported) return;
+    if (mode !== "push") return;
     let cancelled = false;
     void currentSubscription().then((subscription) => {
       if (!cancelled) setOn(subscription !== null);
@@ -54,13 +48,13 @@ export function NotificationsItem() {
     return () => {
       cancelled = true;
     };
-  }, [supported]);
+  }, [mode]);
 
-  if (!supported && !iosOutside) return null;
+  if (!mode) return null;
 
   async function toggle() {
     if (busy) return;
-    if (!supported) {
+    if (mode === "ios") {
       setNote("ios");
       return;
     }
@@ -99,11 +93,7 @@ export function NotificationsItem() {
           role="status"
           className="text-muted-foreground max-w-64 px-2 pb-2 text-sm"
         >
-          {note === "denied"
-            ? t("notificationsDenied")
-            : note === "ios"
-              ? t("notificationsIos")
-              : t("notificationsFailed")}
+          {t(NOTE_KEY[note])}
         </p>
       ) : null}
     </>

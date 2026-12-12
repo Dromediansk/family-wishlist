@@ -151,10 +151,10 @@ export async function joinWithInvite(token: string): Promise<ActionResult> {
   await notifyChanged([invite.groupId]);
   // Every way in — this action and `/join/[token]`, which calls it — passes
   // here, and only a join that wrote a row does.
-  schedulePush(
-    { kind: "member-joined", memberId: viewer.userId },
-    { kind: "member-joined", groupId: invite.groupId, memberId: viewer.userId },
-    { groups: [invite.groupId] },
-  );
+  schedulePush({
+    kind: "member-joined",
+    groupId: invite.groupId,
+    memberId: viewer.userId,
+  });
   return { ok: true };
 }
