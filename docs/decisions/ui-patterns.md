@@ -480,11 +480,11 @@ buttons are there whenever they want them. That is also why nothing reserves
 space for it — a dismissible layer that never returns does not get to reshape
 every page that might carry it.
 
-**There is deliberately no service worker.** Cached HTML could show an owner
-their own claims. `experimental.useOffline` covers offline instead: it holds
-failed navigations, prefetches and Server Actions and retries them when the
-connection returns. `OfflineBanner` exists to explain why a tap looks like it
-did nothing.
+**The service worker shows pushes and nothing else** — no fetch handler, no
+cache. [Why](push-notifications.md#the-worker-shows-pushes-and-does-nothing-else).
+`experimental.useOffline` covers offline instead: it holds failed navigations,
+prefetches and Server Actions and retries them when the connection returns.
+`OfflineBanner` exists to explain why a tap looks like it did nothing.
 
 ### Icons
 

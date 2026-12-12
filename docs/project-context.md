@@ -39,11 +39,11 @@ told.
 | One account, several circles | Per-group names and roles; a list belongs to a person, not a group |
 | Every tab stays current | Live updates that say *something changed* and nothing more |
 | Readable at arm's length | Atkinson Hyperlegible, 62ch measure, phone-first dialogs |
-| Installable | PWA, no service worker |
+| Installable | PWA; a service worker for push only, never a fetch handler or cache — [why](decisions/push-notifications.md) |
 
 Explicit non-goals: real-time collaboration, comments, wish reordering,
-priorities, prices, push notifications and email, and any form of self-service
-group discovery.
+priorities, prices, email, push for anything the activity bell does not report,
+and any form of self-service group discovery.
 
 ## Entities
 
@@ -129,6 +129,10 @@ Rationale, enforcement and the holes in full:
   history they have already lived through.
 - It remembers two moments per account: when you arrived, which never moves, and
   when you last opened the bell, which is what the unread badge counts from.
+- A phone that asked for it is also sent the same four things as push
+  notifications — never about your own action, a reservation never to the
+  owner and never naming the wish or the claimer.
+  [decisions/push-notifications.md](decisions/push-notifications.md)
 
 ### Claiming
 

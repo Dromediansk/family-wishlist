@@ -131,8 +131,10 @@ the owner's path is the filter rather than the caller — which is why the filte
 and the guard in `toClaimActivity` are both load-bearing, and why neither may
 be removed as redundant.
 
-Live updates are the last surface the rule reaches —
-[Live updates](live-updates.md).
+Live updates are another surface the rule reaches —
+[Live updates](live-updates.md) — and push notifications, which run each
+recipient through these same two filters, the last —
+[Push notifications](push-notifications.md).
 
 ## The deliberate exception: a reserved wish is frozen
 

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import webpush from "web-push";
 
 import { BASE_URL, PORT } from "./e2e/fixtures/stack";
 
@@ -17,6 +18,19 @@ for (const file of [".env.development", ".env.development.local"]) {
   } catch {
     // .env.development.local is optional; .env.development is committed.
   }
+}
+
+/*
+ * Push is off without VAPID keys, and the notifications journey needs it on.
+ * A throwaway pair per run, handed to the dev server below: nothing is ever
+ * delivered with it, so there is nothing worth committing.
+ * docs/decisions/push-notifications.md
+ */
+if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
+  const keys = webpush.generateVAPIDKeys();
+  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = keys.publicKey;
+  process.env.VAPID_PRIVATE_KEY = keys.privateKey;
+  process.env.VAPID_SUBJECT = "mailto:e2e@localhost";
 }
 
 export default defineConfig({

@@ -1,0 +1,148 @@
+import "server-only";
+
+import type { Locale } from "@/i18n/config";
+import { isLocale } from "@/i18n/config";
+import { asUserId, type GroupId, type UserId } from "@/lib/ids";
+import { getSupabase } from "@/lib/supabase";
+import type { Viewer } from "@/lib/types";
+
+/**
+ * Every read and write of `push_subscriptions`. Nothing else touches the
+ * table; RLS is on with no policies, as everywhere.
+ * docs/decisions/push-notifications.md
+ */
+
+/** A browser's subscription, as `PushSubscription.toJSON()` hands it over. */
+export type PushSubscriptionInput = {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+};
+
+export type StoredSubscription = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  locale: Locale;
+};
+
+/**
+ * PRIVACY-RULE: the browser's subscription becomes the caller's, whoever held
+ * it before.
+ *
+ * `endpoint` is unique, so the upsert moves the row to the account signed in
+ * now. Called on every app load as well as on opt-in, which is what stops a
+ * shared device from receiving a previous account's pushes — including claims
+ * on the new account's own wishes. docs/decisions/push-notifications.md
+ */
+export async function savePushSubscription(
+  viewer: Viewer,
+  subscription: PushSubscriptionInput,
+  locale: Locale,
+): Promise<void> {
+  const { error } = await getSupabase().from("push_subscriptions").upsert(
+    {
+      user_id: viewer.userId,
+      endpoint: subscription.endpoint,
+      p256dh: subscription.keys.p256dh,
+      auth: subscription.keys.auth,
+      locale,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "endpoint" },
+  );
+
+  if (error) throw error;
+}
+
+/**
+ * Forget one browser — the caller's own row only. A row that is already gone,
+ * or belongs to somebody else, is left as it is: the caller asked for this
+ * browser to stop hearing about *them*, and it does.
+ */
+export async function deletePushSubscription(
+  viewer: Viewer,
+  endpoint: string,
+): Promise<void> {
+  const { error } = await getSupabase()
+    .from("push_subscriptions")
+    .delete()
+    .eq("endpoint", endpoint)
+    .eq("user_id", viewer.userId);
+
+  if (error) throw error;
+}
+
+/**
+ * The push service said this endpoint is dead (404/410). Takes no `Viewer`:
+ * the endpoint was read from this table a moment ago, not from a request.
+ */
+export async function forgetDeadSubscription(endpoint: string): Promise<void> {
+  const { error } = await getSupabase()
+    .from("push_subscriptions")
+    .delete()
+    .eq("endpoint", endpoint);
+
+  if (error) throw error;
+}
+
+type SubscriptionRow = {
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  locale: string;
+};
+
+/**
+ * Everybody with a subscription among these accounts, grouped by account.
+ * Who these accounts are is the caller's question; this only answers which
+ * of them can be reached.
+ */
+export async function subscriptionsOf(
+  userIds: readonly UserId[],
+): Promise<Map<UserId, StoredSubscription[]>> {
+  const byUser = new Map<UserId, StoredSubscription[]>();
+  if (userIds.length === 0) return byUser;
+
+  const { data, error } = await getSupabase()
+    .from("push_subscriptions")
+    .select("user_id, endpoint, p256dh, auth, locale")
+    .in("user_id", [...userIds]);
+
+  if (error) throw error;
+
+  for (const row of (data ?? []) as SubscriptionRow[]) {
+    const userId = asUserId(row.user_id);
+    const list = byUser.get(userId) ?? [];
+    list.push({
+      endpoint: row.endpoint,
+      p256dh: row.p256dh,
+      auth: row.auth,
+      locale: isLocale(row.locale) ? row.locale : "sk",
+    });
+    byUser.set(userId, list);
+  }
+  return byUser;
+}
+
+/** Every account in any of these groups. Takes branded ids, like `groupIdsOf`. */
+export async function membersOf(
+  groupIds: readonly GroupId[],
+): Promise<UserId[]> {
+  if (groupIds.length === 0) return [];
+
+  const { data, error } = await getSupabase()
+    .from("memberships")
+    .select("user_id")
+    .in("group_id", [...groupIds]);
+
+  if (error) throw error;
+
+  return [
+    ...new Set(
+      ((data ?? []) as { user_id: string }[]).map((row) =>
+        asUserId(row.user_id),
+      ),
+    ),
+  ];
+}

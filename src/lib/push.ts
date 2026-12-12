@@ -1,0 +1,133 @@
+import { createTranslator } from "next-intl";
+
+import type { Locale } from "@/i18n/config";
+import { activityHref } from "@/lib/activity";
+import type { UserId } from "@/lib/ids";
+import type { ActivityItem } from "@/lib/types";
+
+import en from "../../messages/en.json";
+import sk from "../../messages/sk.json";
+
+/**
+ * The pure half of push notifications: who may be told about an action, and
+ * what a notification says. Free of Supabase, Next.js and `web-push`, so both
+ * are unit tested directly (push.test.ts).
+ * docs/decisions/push-notifications.md
+ */
+
+/** What a service worker is handed to show. Nothing else crosses the wire. */
+export type PushMessage = {
+  title: string;
+  body: string;
+  url: string;
+  tag: string;
+};
+
+/**
+ * An action, with the people it involves — which is exactly who must never be
+ * told about it.
+ */
+export type PushTrigger =
+  | { kind: "wish-added"; ownerId: UserId }
+  | { kind: "wish-claimed"; ownerId: UserId; claimerId: UserId }
+  | { kind: "wish-fulfilled"; ownerId: UserId; giverId: UserId }
+  | { kind: "member-joined"; memberId: UserId };
+
+/**
+ * PRIVACY-RULE: a claim is never pushed to the owner of the wish.
+ *
+ * Who among `candidates` — the people with a subscription in the groups the
+ * action touched — may be told. Nobody hears about their own action, the owner
+ * never hears about a claim, and a handed-over gift goes to its owner alone.
+ *
+ * This only narrows; it never widens. Each survivor still has to have the
+ * event appear in their own bell (`getActivityItem`) before anything is sent.
+ */
+export function pushRecipients(
+  trigger: PushTrigger,
+  candidates: readonly UserId[],
+): UserId[] {
+  const unique = [...new Set(candidates)];
+
+  switch (trigger.kind) {
+    case "wish-added":
+      return unique.filter((id) => id !== trigger.ownerId);
+    case "wish-claimed":
+      return unique.filter(
+        (id) => id !== trigger.ownerId && id !== trigger.claimerId,
+      );
+    case "wish-fulfilled":
+      // The giver pressed the button, so the owner is the only one left.
+      return trigger.ownerId !== trigger.giverId &&
+        unique.includes(trigger.ownerId)
+        ? [trigger.ownerId]
+        : [];
+    case "member-joined":
+      return unique.filter((id) => id !== trigger.memberId);
+  }
+}
+
+const CATALOGUES = { sk, en } as const;
+
+/**
+ * PRIVACY-RULE: a claim's notification names neither the wish nor the
+ * claimer.
+ *
+ * A notification is read on a lock screen, and the owner may be the one
+ * glancing at it. So a reservation always takes the bell's hidden form —
+ * *Pre: {owner} · Rezervované* — even for a reader the bell would tell more.
+ * The full line stays in the bell, behind the reader's own unlock.
+ *
+ * The same strings as the bell, the same link target, and a `tag` that lets a
+ * later push about the same thing replace an earlier one.
+ */
+export function pushFor(item: ActivityItem, locale: Locale): PushMessage {
+  const t = createTranslator({
+    locale,
+    messages: CATALOGUES[locale],
+    namespace: "activity",
+  });
+  const url = activityHref(item);
+  const lines = (...parts: string[]) => parts.join("\n");
+
+  switch (item.kind) {
+    case "wish-added":
+      return {
+        title: t("wishAdded"),
+        body: lines(item.title, `${item.owner.name} · ${item.group.name}`),
+        url,
+        tag: `${item.kind}:${item.wishId}`,
+      };
+
+    case "wish-claimed":
+      return {
+        title: t("wishClaimed"),
+        body: t("wishClaimedDetailHidden", { owner: item.owner.name }),
+        url,
+        tag: `${item.kind}:${item.wishId}`,
+      };
+
+    case "wish-fulfilled":
+      return {
+        title: t("wishFulfilled"),
+        body: lines(
+          item.title,
+          t("wishFulfilledDetail", {
+            giver: item.giverName,
+            owner: item.ownerName,
+          }),
+        ),
+        url,
+        // The wish row is gone by now; the record is what this is about.
+        tag: `${item.kind}:${item.id}`,
+      };
+
+    case "member-joined":
+      return {
+        title: t("memberJoined"),
+        body: lines(item.member.name, item.group.name),
+        url,
+        tag: `${item.kind}:${item.member.id}:${item.group.id}`,
+      };
+  }
+}

@@ -1,6 +1,6 @@
 # Database
 
-Eight tables, no policies, and a migration process that stays deliberately
+Nine tables, no policies, and a migration process that stays deliberately
 manual in production.
 
 **`supabase/migrations/` is the schema.** This file covers only what the DDL
@@ -148,7 +148,7 @@ drops a table at the end, and there is no way back from that without a snapshot.
 **In production: by hand**, pasted into the Supabase SQL editor, in order,
 skipping `0002`.
 
-**Locally:** `npm run db:reset` applies all thirteen. It runs `0002` too, which is
+**Locally:** `npm run db:reset` applies them all. It runs `0002` too, which is
 harmless — that file is entirely comments. The CLI accepts the `0001_`-style
 names; they need no timestamp prefix.
 

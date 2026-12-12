@@ -1,3 +1,4 @@
+import { snapshotGroupNames, type FulfilledActivityRow } from "@/lib/fulfilled";
 import type { GroupId, UserId } from "@/lib/ids";
 import type { ActivityItem, GroupRef } from "@/lib/types";
 import { liveWishGroups, revealClaimer, wishGroupTags } from "@/lib/visibility";
@@ -138,6 +139,70 @@ export function toClaimActivity(
       ? { id: claimer, name: names.get(claimer) ?? "?" }
       : null,
   };
+}
+
+/**
+ * A handed-over gift, as either half of it reads the record. The row was
+ * fetched by `owner_id` or `giver_id`, so `viewerIsOwner` only picks which
+ * history page the line links to.
+ */
+export function toFulfilledActivity(
+  row: FulfilledActivityRow,
+  viewerId: UserId,
+): ActivityItem {
+  return {
+    kind: "wish-fulfilled",
+    id: row.id,
+    at: row.fulfilled_at,
+    title: row.title,
+    ownerName: row.owner_name,
+    giverName: row.giver_name,
+    groupNames: snapshotGroupNames(row),
+    viewerIsOwner: row.owner_id === viewerId,
+  };
+}
+
+export type MembershipActivityRow = {
+  user_id: UserId;
+  group_id: GroupId;
+  name: string;
+  created_at: string;
+};
+
+/**
+ * Somebody joining one of the reader's groups, or null when the group is not
+ * one of theirs. Resolving an id to its `GroupRef` rather than a guard: the
+ * query's `.in("group_id", …)` already holds that.
+ */
+export function toJoinedActivity(
+  row: MembershipActivityRow,
+  groupsById: ReadonlyMap<GroupId, GroupRef>,
+): ActivityItem | null {
+  const group = groupsById.get(row.group_id);
+  if (!group) return null;
+  return {
+    kind: "member-joined",
+    at: row.created_at,
+    // The membership row *is* the per-group label, so no name lookup.
+    member: { id: row.user_id, name: row.name },
+    group,
+  };
+}
+
+/**
+ * Where a line of the feed leads. The bell's row and a push's tap both go
+ * here, so the two can never send a reader to different places.
+ */
+export function activityHref(item: ActivityItem): string {
+  switch (item.kind) {
+    case "wish-added":
+    case "wish-claimed":
+      return `/g/${item.group.id}/member/${item.owner.id}`;
+    case "wish-fulfilled":
+      return item.viewerIsOwner ? "/received" : "/buying/history";
+    case "member-joined":
+      return `/g/${item.group.id}/family`;
+  }
 }
 
 /**

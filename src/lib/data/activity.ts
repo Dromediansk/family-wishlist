@@ -12,13 +12,15 @@ import {
   mergeActivity,
   toAddedActivity,
   toClaimActivity,
+  toFulfilledActivity,
+  toJoinedActivity,
   type AddedActivityRow,
   type ClaimActivityRow,
+  type MembershipActivityRow,
 } from "@/lib/activity";
 import { getPeerGroups, getPeerNames } from "@/lib/data/members";
 import {
   FULFILLED_ACTIVITY_COLUMNS,
-  snapshotGroupNames,
   type FulfilledActivityRow,
 } from "@/lib/fulfilled";
 import { asGroupId, asUserId, type GroupId, type UserId } from "@/lib/ids";
@@ -207,7 +209,7 @@ function joinedMembersQuery(viewer: Viewer, since: string) {
     .limit(ACTIVITY_LIMIT);
 }
 
-type MembershipActivityRow = {
+type JoinedRow = {
   user_id: string;
   group_id: string;
   name: string;
@@ -224,6 +226,62 @@ function rowsOf<Row>({
 }): Row[] {
   if (error) throw error;
   return (data ?? []) as Row[];
+}
+
+function mapAdded(
+  rows: (AddedActivityRow & WishGroupsEmbed)[],
+  viewer: Viewer,
+  names: ReadonlyMap<UserId, string>,
+  peerGroups: ReadonlyMap<UserId, ReadonlySet<GroupId>>,
+): ActivityItem[] {
+  return labelRows<AddedActivityRow>(rows, viewer, peerGroups).map(
+    ({ row, group }) => toAddedActivity(row, names, group),
+  );
+}
+
+function mapClaimed(
+  rows: (ClaimActivityRow & WishGroupsEmbed)[],
+  viewer: Viewer,
+  names: ReadonlyMap<UserId, string>,
+  peerGroups: ReadonlyMap<UserId, ReadonlySet<GroupId>>,
+): (ActivityItem | null)[] {
+  return labelRows<ClaimActivityRow>(rows, viewer, peerGroups).map(
+    ({ row, group }) =>
+      toClaimActivity(
+        {
+          ...row,
+          claimed_by_user_id: row.claimed_by_user_id
+            ? asUserId(row.claimed_by_user_id)
+            : null,
+        },
+        viewer.userId,
+        viewer.peers,
+        names,
+        group,
+      ),
+  );
+}
+
+function mapFulfilled(
+  rows: FulfilledActivityRow[],
+  viewer: Viewer,
+): ActivityItem[] {
+  return rows.map((row) => toFulfilledActivity(row, viewer.userId));
+}
+
+function mapJoined(rows: JoinedRow[], viewer: Viewer): (ActivityItem | null)[] {
+  // Through a map rather than a `find` per row, same as `GroupTags`.
+  const groupsById = new Map(viewer.groups.map((group) => [group.id, group]));
+  return rows.map((row) =>
+    toJoinedActivity(
+      {
+        ...row,
+        user_id: asUserId(row.user_id),
+        group_id: asGroupId(row.group_id),
+      } satisfies MembershipActivityRow,
+      groupsById,
+    ),
+  );
 }
 
 /**
@@ -265,67 +323,13 @@ export const getActivity = cache(
     if (!marks) return EMPTY;
 
     const added = addedResult
-      ? labelRows<AddedActivityRow>(
-          rowsOf<AddedActivityRow & WishGroupsEmbed>(addedResult),
-          viewer,
-          peerGroups,
-        ).map(({ row, group }) => toAddedActivity(row, names, group))
+      ? mapAdded(rowsOf(addedResult), viewer, names, peerGroups)
       : [];
-
     const claimed = claimedResult
-      ? labelRows<ClaimActivityRow>(
-          rowsOf<ClaimActivityRow & WishGroupsEmbed>(claimedResult),
-          viewer,
-          peerGroups,
-        ).map(({ row, group }) =>
-          toClaimActivity(
-            {
-              ...row,
-              claimed_by_user_id: row.claimed_by_user_id
-                ? asUserId(row.claimed_by_user_id)
-                : null,
-            },
-            viewer.userId,
-            viewer.peers,
-            names,
-            group,
-          ),
-        )
+      ? mapClaimed(rowsOf(claimedResult), viewer, names, peerGroups)
       : [];
-
-    const fulfilled = rowsOf<FulfilledActivityRow>(fulfilledResult).map(
-      (row) => ({
-        kind: "wish-fulfilled" as const,
-        id: row.id,
-        at: row.fulfilled_at,
-        title: row.title,
-        ownerName: row.owner_name,
-        giverName: row.giver_name,
-        groupNames: snapshotGroupNames(row),
-        viewerIsOwner: row.owner_id === viewer.userId,
-      }),
-    );
-
-    // Resolving an id to its `GroupRef`, not a second guard: the
-    // `.in("group_id", …)` above is what guarantees every row names one of
-    // these. Through a map rather than a `find` per row, same as `GroupTags`.
-    const groupsById = new Map(viewer.groups.map((group) => [group.id, group]));
-    const joined = rowsOf<MembershipActivityRow>(joinedResult).flatMap(
-      (row) => {
-        const group = groupsById.get(asGroupId(row.group_id));
-        return group
-          ? [
-              {
-                kind: "member-joined" as const,
-                at: row.created_at,
-                // The membership row *is* the per-group label, so no name lookup.
-                member: { id: asUserId(row.user_id), name: row.name },
-                group,
-              },
-            ]
-          : [];
-      },
-    );
+    const fulfilled = mapFulfilled(rowsOf(fulfilledResult), viewer);
+    const joined = mapJoined(rowsOf(joinedResult), viewer);
 
     const items = mergeActivity(
       [added, claimed, fulfilled, joined],
@@ -334,3 +338,78 @@ export const getActivity = cache(
     return { items, unseen: countUnseen(items, marks.activity_seen_at) };
   },
 );
+
+/**
+ * One thing that just happened, named by the action that did it. Push works
+ * the other way round from the bell — an action decides whom to tell — so it
+ * names the row it wrote and asks each recipient's feed for just that row.
+ */
+export type ActivityEvent =
+  | { kind: "wish-added"; wishId: string }
+  | { kind: "wish-claimed"; wishId: string }
+  | { kind: "wish-fulfilled"; recordId: string }
+  | { kind: "member-joined"; groupId: GroupId; memberId: UserId };
+
+/**
+ * PRIVACY-RULE: the line this reader's own bell would show for one event, or
+ * null when their bell would show none — the claim query with both of its
+ * filters, and `toClaimActivity` after it, exactly as `getActivity` runs them.
+ *
+ * Every query here is the bell's own, narrowed by one `.eq` to the row the
+ * action just wrote, so a push can never say more than the bell, or say it to
+ * somebody the bell would not. docs/decisions/push-notifications.md
+ */
+export async function getActivityItem(
+  viewer: Viewer,
+  event: ActivityEvent,
+): Promise<ActivityItem | null> {
+  if (viewer.groups.length === 0) return null;
+
+  const since = activityWindowStart(new Date());
+  const others = othersVisibleTo(viewer);
+
+  switch (event.kind) {
+    case "wish-added": {
+      if (others.length === 0) return null;
+      const rows = rowsOf<AddedActivityRow & WishGroupsEmbed>(
+        await addedWishesQuery(viewer, since, others).eq("id", event.wishId),
+      );
+      return (
+        mapAdded(
+          rows,
+          viewer,
+          getPeerNames(viewer),
+          getPeerGroups(viewer),
+        )[0] ?? null
+      );
+    }
+    case "wish-claimed": {
+      if (others.length === 0) return null;
+      const rows = rowsOf<ClaimActivityRow & WishGroupsEmbed>(
+        await claimedWishesQuery(viewer, since, others).eq("id", event.wishId),
+      );
+      return (
+        mapClaimed(
+          rows,
+          viewer,
+          getPeerNames(viewer),
+          getPeerGroups(viewer),
+        )[0] ?? null
+      );
+    }
+    case "wish-fulfilled": {
+      const rows = rowsOf<FulfilledActivityRow>(
+        await fulfilledGiftsQuery(viewer, since).eq("id", event.recordId),
+      );
+      return mapFulfilled(rows, viewer)[0] ?? null;
+    }
+    case "member-joined": {
+      const rows = rowsOf<JoinedRow>(
+        await joinedMembersQuery(viewer, since)
+          .eq("group_id", event.groupId)
+          .eq("user_id", event.memberId),
+      );
+      return mapJoined(rows, viewer)[0] ?? null;
+    }
+  }
+}

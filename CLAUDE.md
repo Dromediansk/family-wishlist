@@ -74,7 +74,8 @@ Full reasoning: [`docs/decisions/privacy-rule.md`](docs/decisions/privacy-rule.m
 - Write `fulfilled_wishes` from anywhere but `fulfil_wish`, or call
   `fulfil_wish` for anybody but the holder of the claim.
 - End the secret on the giver's behalf — no cron, no admin override, no date.
-- Add a service worker.
+- Add a service worker with a fetch handler or cache — never one.
+  `public/sw.js` shows pushes and nothing else; `src/lib/sw.test.ts` holds it. [`docs/decisions/push-notifications.md`](docs/decisions/push-notifications.md)
 - Run `supabase link`, `db push`, `db pull` or `db reset --linked`. Migrations
   reach production **by hand**; the CLI would replay `0003_auth.sql` and its
   `truncate`.
@@ -107,13 +108,19 @@ Reachable by direct POST, so each one must, in order:
 Return `ActionResult`, never throw for expected failures. Set `final: true` only
 when repeating the call cannot change the outcome.
 
-Three exceptions: `syncFromLive` (`src/app/actions/live.ts`) skips all five;
+Four exceptions: `syncFromLive` (`src/app/actions/live.ts`) skips all five;
 `setLocale` (`src/app/actions/locale.ts`) keeps only 3 and 5 — the choice is a
 browser's, not an account's, so there is no caller to re-derive, no row to write
 and deliberately **no `notifyChanged`**; and `saveGroupNote`
 (`src/app/actions/notes.ts`) keeps 1, 3, 4 and 5 but sends **no `notifyChanged`**
 — a private note changes nobody else's screen, so the group channel has nothing
-to say.
+to say; and `subscribePush` / `unsubscribePush` (`src/app/actions/push.ts`)
+keep 1, 3 and 4 and send **no `notifyChanged`** for the same reason — which
+browser gets an account's notifications changes nobody's screen.
+
+A push goes out from `schedulePush` (`src/lib/push-send.ts`), after the write,
+and only says what the recipient's own bell would say.
+[`docs/decisions/push-notifications.md`](docs/decisions/push-notifications.md)
 
 ## Conventions
 

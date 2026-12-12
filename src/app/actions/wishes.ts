@@ -18,6 +18,7 @@ import {
   removeWishPhoto,
   uploadWishPhoto,
 } from "@/lib/photos";
+import { schedulePush } from "@/lib/push-send";
 import { notifyOwnerChanged } from "@/lib/realtime";
 import { getSupabase } from "@/lib/supabase";
 import type { ActionResult, Viewer } from "@/lib/types";
@@ -253,6 +254,18 @@ export async function addWish(input: WishInput): Promise<ActionResult> {
   revalidatePath("/", "layout");
   await notifyOwnerChanged(viewer.userId);
 
+  // The wish is saved whether or not its photo was, so it is news either way.
+  const tagged = new Set<string>(parsed.data.groupIds);
+  schedulePush(
+    { kind: "wish-added", ownerId: viewer.userId },
+    { kind: "wish-added", wishId },
+    {
+      groups: viewer.groups
+        .filter((group) => tagged.has(group.id))
+        .map((group) => group.id),
+    },
+  );
+
   if (!photo.ok) {
     // The wish is already saved — pressing the button again would add a second
     // one, so the dialog stops offering it.
@@ -412,6 +425,13 @@ export async function claimWish(wishId: string): Promise<ActionResult> {
   // peer in a different group than the claimer still needs to see this wish
   // go unavailable. docs/decisions/live-updates.md
   await notifyOwnerChanged(ownerId);
+  // Never to the owner: `pushRecipients` drops them, and their own bell's
+  // claim query would answer nothing if it did not.
+  schedulePush(
+    { kind: "wish-claimed", ownerId, claimerId: viewer.userId },
+    { kind: "wish-claimed", wishId: id.data },
+    { ownerGroupsOf: ownerId },
+  );
   return { ok: true };
 }
 
@@ -492,6 +512,15 @@ export async function fulfilWish(wishId: string): Promise<ActionResult> {
   await pruneWishPhotos(id.data, null);
 
   revalidatePath("/", "layout");
-  if (ownerId) await notifyOwnerChanged(ownerId);
+  if (ownerId) {
+    await notifyOwnerChanged(ownerId);
+    // The giver ended the secret by pressing the button; the owner is the
+    // one person left to tell. `data` is the new history record's id.
+    schedulePush(
+      { kind: "wish-fulfilled", ownerId, giverId: viewer.userId },
+      { kind: "wish-fulfilled", recordId: String(data) },
+      { only: ownerId },
+    );
+  }
   return { ok: true };
 }

@@ -74,8 +74,10 @@ export const config = {
     /**
      * Everything except Next's static output, static images, /auth/* (the
      * callback sets its own cookies and holds a one-shot PKCE verifier) and the
-     * PWA metadata routes (redirecting those to HTML breaks installing).
+     * PWA metadata routes (redirecting those to HTML breaks installing), and
+     * the push worker, which a browser re-fetches with or without a session
+     * and must never be answered with a sign-in page.
      */
-    "/((?!_next/static|_next/image|auth/|manifest.webmanifest|icon|apple-icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|auth/|manifest.webmanifest|icon|apple-icon|sw\\.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

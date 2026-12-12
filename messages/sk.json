@@ -3,7 +3,12 @@
     "label": "Účet – {name}",
     "buying": "Čo kupujem",
     "manageGroup": "Spravovať skupinu",
-    "signOut": "Odhlásiť sa"
+    "signOut": "Odhlásiť sa",
+    "notificationsOn": "Upozornenia: zapnuté",
+    "notificationsOff": "Upozornenia: vypnuté",
+    "notificationsDenied": "Upozornenia sú v tomto prehliadači zablokované. Povoľ ich v nastaveniach stránky a skús to znova.",
+    "notificationsIos": "Na iPhone najprv pridaj appku na plochu (ikona zdieľania → „Add to Home Screen“) a upozornenia zapni v nej.",
+    "notificationsFailed": "Upozornenia sa nepodarilo zapnúť. Skús to znova."
   },
   "activity": {
     "label": "Novinky",
@@ -84,7 +89,9 @@
     "inviteRevokeDenied": "Túto pozvánku môže zrušiť len jej autor alebo správca.",
     "joinFailed": "Nepodarilo sa pridať do skupiny.",
     "signInFailed": "Prihlásenie sa nepodarilo spustiť.",
-    "signInIncomplete": "Prihlásenie sa nedokončilo. Skús to znova."
+    "signInIncomplete": "Prihlásenie sa nedokončilo. Skús to znova.",
+    "pushInvalid": "Prehliadač poslal neplatné údaje pre upozornenia.",
+    "pushSaveFailed": "Nastavenie upozornení sa nepodarilo uložiť. Skús to znova."
   },
   "family": {
     "everyone": "Všetci",

@@ -17,6 +17,7 @@ For what the app is for, see [Project context](project-context.md).
 | Auth | Supabase Auth, Google provider only |
 | Files | Supabase Storage, one private `wish-photos` bucket |
 | Live updates | Supabase Realtime broadcast |
+| Push | Web Push via `web-push`, VAPID keys, a push-only service worker |
 | Validation | Zod 4 |
 | Languages | next-intl 4, Slovak and English, locale in a cookie |
 | Tests | Vitest for pure functions; Playwright for journeys |
@@ -105,6 +106,18 @@ caller to re-derive and no row to write, and it deliberately does not notify,
 because nothing changed for anybody else.
 [decisions/language.md](decisions/language.md)
 
+`saveGroupNote`, `subscribePush` and `unsubscribePush` keep the rest but send
+no `notifyChanged`: a private note, or which browser gets an account's
+notifications, changes nobody else's screen.
+
+### Push is the bell, delivered
+
+A push is never decided on its own. The action names the row it wrote; each
+recipient's `Viewer` is built by `viewerFor`, and the bell's own query and
+mappers decide whether, and how, that recipient hears about it. It is sent from
+`after()`, so it can neither delay nor fail the write.
+[decisions/push-notifications.md](decisions/push-notifications.md)
+
 ### Conditional writes, never read-then-write
 
 A precondition in the `WHERE` clause is the guard. Nothing is checked and then
@@ -191,7 +204,8 @@ to swap the way forward for the way out.
 - Write `fulfilled_wishes` from anywhere but `fulfil_wish`, or call
   `fulfil_wish` for anybody but the holder of the claim.
 - End the secret on the giver's behalf — no cron, no admin override, no date.
-- Add a service worker. Cached HTML could show an owner their own claims.
+- Give the service worker a fetch handler or a cache.
+  [Why](decisions/push-notifications.md#the-worker-shows-pushes-and-does-nothing-else)
 - Cache a rendered page anywhere a second visitor could reach it.
 
 ## Development practices
@@ -227,7 +241,7 @@ Where an obvious alternative exists, this is which one and why.
 |---|---|---|
 | Browser talks to Postgres via RLS | Server-only `service_role` | The one rule is not expressible as a policy |
 | `postgres_changes` | Empty broadcast | It is RLS-filtered, so it would hand owners their own claim data |
-| A service worker | `experimental.useOffline` | Cached HTML could show an owner their own claims |
+| An offline-caching service worker | `experimental.useOffline`, and a worker that only shows pushes | [Cached HTML could show an owner their own claims](decisions/push-notifications.md) |
 | `next/font/google` | Self-hosted Atkinson Hyperlegible Next | Google's `latin` slice stops below every Slovak caron, and Next has no metrics entry for the family |
 | `supabase` as a devDependency | `npx --yes supabase@<pinned>` | ~110 MB binary, ~300 MB unpacked on a build host, and the build never runs it |
 | `URL.createObjectURL` | `data:` URL for photo previews | An object URL must be revoked by hand; every path that forgets leaks an image for the life of the tab |

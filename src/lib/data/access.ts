@@ -9,7 +9,7 @@ import {
   seedPeers,
   type Access,
 } from "@/lib/access";
-import { asGroupId, asMembershipId, asUserId } from "@/lib/ids";
+import { asGroupId, asMembershipId, asUserId, type UserId } from "@/lib/ids";
 import { getSupabase } from "@/lib/supabase";
 import { getAuthUser } from "@/lib/supabase-auth";
 import { toRole, type GroupContext, type Viewer } from "@/lib/types";
@@ -53,20 +53,31 @@ const loadViewer = cache(async () => {
   const user = await getAuthUser();
   if (!user) return null;
 
-  const { data, error } = await getSupabase()
-    .from("app_users")
-    .select(
-      "id, memberships (id, group_id, role, groups (name, memberships (user_id, name)))",
-    )
+  const { data, error } = await rosterQuery()
     .eq("auth_user_id", user.id)
-    // preferredName and the switcher both depend on this order.
-    .order("created_at", { referencedTable: "memberships", ascending: true })
     .maybeSingle();
 
   if (error) throw error;
   if (!data) return null;
+  return foldAccount(data as AccountRow);
+});
 
-  const account = data as { id: string; memberships: RosterRow[] };
+/** The one select both ways of finding an account share. */
+function rosterQuery() {
+  return (
+    getSupabase()
+      .from("app_users")
+      .select(
+        "id, memberships (id, group_id, role, groups (name, memberships (user_id, name)))",
+      )
+      // preferredName and the switcher both depend on this order.
+      .order("created_at", { referencedTable: "memberships", ascending: true })
+  );
+}
+
+type AccountRow = { id: string; memberships: RosterRow[] };
+
+function foldAccount(account: AccountRow) {
   const userId = asUserId(account.id);
 
   const { groups, peerNames, membershipIds } = foldRoster(
@@ -92,7 +103,26 @@ const loadViewer = cache(async () => {
     peerNames,
   };
   return { viewer, membershipIds };
-});
+}
+
+/**
+ * The `Viewer` somebody *else* would be, for work done on their behalf with
+ * nobody of theirs in the request — a push, which has to be worded exactly as
+ * that person's own bell would word it.
+ *
+ * Built from the same roster read as `getViewer`, so the two cannot disagree
+ * about what a reader may see. Takes a branded `UserId`, which only
+ * `src/lib/data/` can mint, so an id off a request cannot reach it. Never
+ * hand the result to anything that renders for the visitor in this request.
+ * docs/decisions/push-notifications.md
+ */
+export async function viewerFor(userId: UserId): Promise<Viewer | null> {
+  const { data, error } = await rosterQuery().eq("id", userId).maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+  return foldAccount(data as AccountRow).viewer;
+}
 
 export async function getViewer(): Promise<Viewer | null> {
   return (await loadViewer())?.viewer ?? null;

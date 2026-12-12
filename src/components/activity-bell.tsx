@@ -16,7 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { activityKey } from "@/lib/activity";
+import { activityHref, activityKey } from "@/lib/activity";
 import type { ActivityItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +38,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
     case "wish-added":
       return (
         <Row
-          href={`/g/${item.group.id}/member/${item.owner.id}`}
+          href={activityHref(item)}
           label={t("wishAdded")}
           title={item.title}
           detail={item.owner.name}
@@ -50,7 +50,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
     case "wish-claimed":
       return (
         <Row
-          href={`/g/${item.group.id}/member/${item.owner.id}`}
+          href={activityHref(item)}
           label={t("wishClaimed")}
           title={item.title}
           detail={
@@ -69,7 +69,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
     case "wish-fulfilled":
       return (
         <Row
-          href={item.viewerIsOwner ? "/received" : "/buying/history"}
+          href={activityHref(item)}
           label={t("wishFulfilled")}
           title={item.title}
           detail={t("wishFulfilledDetail", {
@@ -84,7 +84,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
     case "member-joined":
       return (
         <Row
-          href={`/g/${item.group.id}/family`}
+          href={activityHref(item)}
           label={t("memberJoined")}
           title={item.member.name}
           groupNames={[item.group.name]}
