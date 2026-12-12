@@ -23,6 +23,9 @@ export type StoredSubscription = {
   locale: Locale;
 };
 
+/** One account rarely has more than a few browsers; the oldest beyond this go. */
+const MAX_SUBSCRIPTIONS_PER_USER = 10;
+
 /**
  * PRIVACY-RULE: the browser's subscription becomes the caller's, whoever held
  * it before.
@@ -50,6 +53,33 @@ export async function savePushSubscription(
   );
 
   if (error) throw error;
+
+  await trimSubscriptions(viewer.userId);
+}
+
+/** Keep only the caller's most recently re-sent browsers. */
+async function trimSubscriptions(userId: UserId): Promise<void> {
+  const supabase = getSupabase();
+  const { data, error } = await supabase
+    .from("push_subscriptions")
+    .select("endpoint")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .range(MAX_SUBSCRIPTIONS_PER_USER, MAX_SUBSCRIPTIONS_PER_USER + 99);
+
+  if (error) throw error;
+  const stale = ((data ?? []) as { endpoint: string }[]).map(
+    (row) => row.endpoint,
+  );
+  if (stale.length === 0) return;
+
+  const { error: deleteError } = await supabase
+    .from("push_subscriptions")
+    .delete()
+    .eq("user_id", userId)
+    .in("endpoint", stale);
+
+  if (deleteError) throw deleteError;
 }
 
 /**

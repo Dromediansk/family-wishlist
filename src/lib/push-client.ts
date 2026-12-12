@@ -47,6 +47,41 @@ function keyBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+/**
+ * Whether a subscription was made with this deployment's VAPID key. One made
+ * under a rotated key is refused by the push service with 401/403 on every
+ * send, which never deletes the row. A subscription that does not say which
+ * key it used is given the benefit of the doubt.
+ */
+export function usesCurrentKey(subscription: PushSubscription): boolean {
+  const used = subscription.options?.applicationServerKey;
+  if (!used) return true;
+  const current = keyBytes(VAPID_PUBLIC_KEY);
+  const bytes = new Uint8Array(used);
+  return (
+    bytes.length === current.length &&
+    bytes.every((byte, i) => byte === current[i])
+  );
+}
+
+/**
+ * A fresh subscription under the current key, after forgetting `stale` on
+ * both sides. Needs the permission already granted, not a tap.
+ */
+export async function resubscribe(
+  registration: ServiceWorkerRegistration,
+  stale: PushSubscription | null,
+): Promise<PushSubscription> {
+  if (stale) {
+    await unsubscribePush(stale.endpoint);
+    await stale.unsubscribe();
+  }
+  return registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: keyBytes(VAPID_PUBLIC_KEY),
+  });
+}
+
 export type TurnOnResult = "on" | "denied" | "failed";
 
 /**
@@ -62,12 +97,11 @@ export async function turnPushOn(): Promise<TurnOnResult> {
   try {
     const registration = await navigator.serviceWorker.register("/sw.js");
     await navigator.serviceWorker.ready;
+    const existing = await registration.pushManager.getSubscription();
     const subscription =
-      (await registration.pushManager.getSubscription()) ??
-      (await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: keyBytes(VAPID_PUBLIC_KEY),
-      }));
+      existing && usesCurrentKey(existing)
+        ? existing
+        : await resubscribe(registration, existing);
 
     const saved = await subscribePush(subscription.toJSON());
     return saved.ok ? "on" : "failed";

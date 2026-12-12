@@ -29,8 +29,13 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const url = new URL(event.notification.data?.url ?? "/", self.location.origin)
-    .href;
+  // Only ever a page of this app, whatever the payload says.
+  const target = new URL(
+    event.notification.data?.url ?? "/",
+    self.location.origin,
+  );
+  const url =
+    target.origin === self.location.origin ? target.href : self.location.origin;
 
   event.waitUntil(
     (async () => {

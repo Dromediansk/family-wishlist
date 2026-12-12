@@ -3,7 +3,12 @@
 import { useEffect } from "react";
 
 import { subscribePush } from "@/app/actions/push";
-import { VAPID_PUBLIC_KEY, currentSubscription } from "@/lib/push-client";
+import {
+  VAPID_PUBLIC_KEY,
+  currentSubscription,
+  resubscribe,
+  usesCurrentKey,
+} from "@/lib/push-client";
 
 /**
  * PRIVACY-RULE: on every load, this browser's subscription is handed to
@@ -19,17 +24,33 @@ import { VAPID_PUBLIC_KEY, currentSubscription } from "@/lib/push-client";
  * Renders nothing, asks for nothing: it never registers a worker or requests a
  * permission, so a browser that never opted in is left alone.
  */
-export function PushSync({ signedIn }: { signedIn: boolean }) {
+export function PushSync({
+  signedIn,
+  locale,
+}: {
+  signedIn: boolean;
+  /** Only a dependency: a language switch re-sends, so pushes follow it. */
+  locale: string;
+}) {
   useEffect(() => {
     if (!VAPID_PUBLIC_KEY) return;
 
     let cancelled = false;
     void (async () => {
       try {
-        const subscription = await currentSubscription();
+        let subscription = await currentSubscription();
         if (!subscription || cancelled) return;
-        if (signedIn) await subscribePush(subscription.toJSON());
-        else await subscription.unsubscribe();
+        if (!signedIn) {
+          await subscription.unsubscribe();
+          return;
+        }
+        // Made under a VAPID key this deployment no longer has: every send
+        // would be refused, so swap it for one that works.
+        if (!usesCurrentKey(subscription)) {
+          const registration = await navigator.serviceWorker.ready;
+          subscription = await resubscribe(registration, subscription);
+        }
+        await subscribePush(subscription.toJSON());
       } catch (error) {
         console.warn("Could not re-sync notifications:", error);
       }
@@ -38,7 +59,7 @@ export function PushSync({ signedIn }: { signedIn: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [signedIn]);
+  }, [signedIn, locale]);
 
   return null;
 }

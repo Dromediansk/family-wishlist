@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/i18n/config";
 import { toClaimActivity } from "@/lib/activity";
 import { asGroupId, asUserId } from "@/lib/ids";
-import { pushFor, pushRecipients, type PushEvent } from "@/lib/push";
+import {
+  isPushServiceEndpoint,
+  pushFor,
+  pushRecipients,
+  type PushEvent,
+} from "@/lib/push";
 import type { ActivityItem, GroupRef } from "@/lib/types";
 
 import en from "../../messages/en.json";
@@ -195,5 +200,34 @@ describe("the claim refusal guards push too", () => {
     expect(
       toClaimActivity(row, ZUZANA, new Set([ZUZANA, PETER]), new Map(), RODINA),
     ).toBeNull();
+  });
+});
+
+describe("isPushServiceEndpoint", () => {
+  it.each([
+    "https://fcm.googleapis.com/fcm/send/abc:def",
+    "https://updates.push.services.mozilla.com/wpush/v2/abc",
+    "https://web.push.apple.com/QGx9abc",
+    "https://wns2-par02p.notify.windows.com/w/?token=abc",
+  ])("accepts %s", (endpoint) => {
+    expect(isPushServiceEndpoint(endpoint, false)).toBe(true);
+  });
+
+  it.each([
+    "https://example.com/push",
+    "http://fcm.googleapis.com/fcm/send/abc",
+    "https://fcm.googleapis.com.example.com/fcm/send/abc",
+    "https://evilpush.apple.com/abc",
+    "https://user:pass@fcm.googleapis.com/fcm/send/abc",
+    "https://169.254.169.254/latest/meta-data",
+    "not a url",
+  ])("refuses %s", (endpoint) => {
+    expect(isPushServiceEndpoint(endpoint, false)).toBe(false);
+  });
+
+  it("lets a .test host through only when asked to", () => {
+    const stub = "https://push.example.test/e2e/abc";
+    expect(isPushServiceEndpoint(stub, false)).toBe(false);
+    expect(isPushServiceEndpoint(stub, true)).toBe(true);
   });
 });

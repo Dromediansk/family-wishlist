@@ -63,7 +63,8 @@ export function NotificationsItem() {
     setNote(null);
     if (on) {
       await turnPushOff();
-      setOn(false);
+      // `turnPushOff` swallows its errors, so ask the browser what happened.
+      setOn((await currentSubscription()) !== null);
     } else {
       const result = await turnPushOn();
       setOn(result === "on");

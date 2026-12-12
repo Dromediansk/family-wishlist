@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   ACTIVITY_LIMIT,
   activityFloor,
+  activityHref,
   activityKey,
   activityWindowStart,
   countUnseen,
   labelGroup,
   mergeActivity,
-  activityHref,
   toAddedActivity,
   toClaimActivity,
   toFulfilledActivity,

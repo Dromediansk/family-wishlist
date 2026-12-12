@@ -77,8 +77,10 @@ measures, both tagged `PRIVACY-RULE:`:
 ## What is accepted
 
 - **A subscription made, then a session that simply expires,** keeps pushing to
-  that device until it next loads the app. It is the same person's device, and
-  the next load settles it.
+  that device until it next loads the app. That load, signed out, unsubscribes
+  the browser: the app cannot tell an expired session from a device that
+  changed hands, so it errs toward silence. After signing back in the switch
+  reads off, and turning notifications on again is one tap.
 - **Delivery is best effort.** A push service that answers 404 or 410 has its
   row deleted; anything else is logged and dropped. There is no retry and no
   queue — the bell is the record, a push is a courtesy.

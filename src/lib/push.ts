@@ -136,3 +136,39 @@ export function pushFor(item: ActivityItem, locale: Locale): PushMessage {
       };
   }
 }
+
+/**
+ * The browsers' own push services. The server POSTs to every saved endpoint on
+ * every event, so an endpoint anywhere else would let any member point that
+ * traffic at a host of their choosing.
+ */
+const PUSH_SERVICE_HOSTS = [
+  "fcm.googleapis.com", // Chrome, Android, Opera, Samsung Internet, Brave
+  "push.services.mozilla.com", // Firefox
+  "push.apple.com", // Safari, iOS
+  "notify.windows.com", // Edge
+];
+
+/**
+ * Whether a browser's endpoint belongs to a real push service. `.test` hosts
+ * are let through only where `allowTestHosts` says so — outside production,
+ * for the e2e stand-in push service. The TLD is reserved and never resolves.
+ */
+export function isPushServiceEndpoint(
+  endpoint: string,
+  allowTestHosts: boolean,
+): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return false;
+
+  const host = url.hostname;
+  if (allowTestHosts && host.endsWith(".test")) return true;
+  return PUSH_SERVICE_HOSTS.some(
+    (service) => host === service || host.endsWith(`.${service}`),
+  );
+}

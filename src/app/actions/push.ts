@@ -6,6 +6,7 @@ import { z } from "zod";
 import { firstIssue, getErrorText } from "@/i18n/errors";
 import { getViewer } from "@/lib/data/access";
 import { deletePushSubscription, savePushSubscription } from "@/lib/data/push";
+import { isPushServiceEndpoint } from "@/lib/push";
 import type { ActionResult } from "@/lib/types";
 
 /*
@@ -20,8 +21,14 @@ const endpointSchema = z
   .url({ protocol: /^https$/, error: "pushInvalid" })
   .max(2048, "pushInvalid");
 
+/** Outside production the e2e stand-in push service sits on a `.test` host. */
+const allowTestHosts = process.env.NODE_ENV !== "production";
+
 const subscriptionSchema = z.object({
-  endpoint: endpointSchema,
+  endpoint: endpointSchema.refine(
+    (endpoint) => isPushServiceEndpoint(endpoint, allowTestHosts),
+    "pushInvalid",
+  ),
   keys: z.object({
     p256dh: z.string().min(1, "pushInvalid").max(512, "pushInvalid"),
     auth: z.string().min(1, "pushInvalid").max(512, "pushInvalid"),

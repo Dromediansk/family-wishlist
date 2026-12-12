@@ -63,9 +63,17 @@ test("notifications are saved for this browser and forgotten on sign-out", async
   });
 
   await menu.click();
-  await page
-    .getByRole("menuitemcheckbox", { name: sk.account.notificationsOff })
-    .click();
+  await page.getByRole("menu").waitFor();
+  const toggle = page.getByRole("menuitemcheckbox", {
+    name: sk.account.notificationsOff,
+  });
+  // A reused local dev server started without VAPID keys hides the switch —
+  // playwright.config.ts. CI always starts its own, with keys.
+  test.skip(
+    !process.env.CI && !(await toggle.isVisible()),
+    "Dev server on :3100 has no VAPID keys; restart it or let Playwright start one.",
+  );
+  await toggle.click();
   await expect(
     page.getByRole("menuitemcheckbox", { name: sk.account.notificationsOn }),
   ).toBeVisible();

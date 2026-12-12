@@ -60,7 +60,12 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --port ${PORT}`,
     url: BASE_URL,
-    /* Locally, reuse whatever is already on :3100; on CI insist on our own. */
+    /*
+     * Locally, reuse whatever is already on :3100; on CI insist on our own.
+     * A reused server never got the throwaway VAPID keys above, so unless
+     * .env.development.local sets its own, it hides the notifications switch
+     * and notifications.spec.ts skips itself rather than fail.
+     */
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

@@ -193,10 +193,11 @@ async function LiveChannels() {
   // Unconfigured means no database to ask — getViewer() would throw. An
   // anonymous or groupless visitor simply has nothing to subscribe to.
   const viewer = isConfigured() ? await getViewer() : null;
+  const locale = await getLocale();
   return (
     <>
       <LiveRefresh groupIds={viewer?.groups.map((group) => group.id) ?? []} />
-      <PushSync signedIn={viewer !== null} />
+      <PushSync signedIn={viewer !== null} locale={locale} />
     </>
   );
 }
