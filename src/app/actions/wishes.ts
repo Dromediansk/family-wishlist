@@ -6,7 +6,7 @@ import { z } from "zod";
 import { firstIssue, getErrorText, type ErrorText } from "@/i18n/errors";
 import { getViewer } from "@/lib/data/access";
 import { getWishOwner } from "@/lib/data/wishes";
-import type { UserId } from "@/lib/ids";
+import type { GroupId, UserId } from "@/lib/ids";
 import { MAX_PHOTO_BYTES, MAX_PHOTO_MB, sniffImageType } from "@/lib/images";
 import {
   isNeededByAcceptable,
@@ -18,6 +18,7 @@ import {
   removeWishPhoto,
   uploadWishPhoto,
 } from "@/lib/photos";
+import { schedulePush } from "@/lib/push-send";
 import { notifyOwnerChanged } from "@/lib/realtime";
 import { getSupabase } from "@/lib/supabase";
 import type { ActionResult, Viewer } from "@/lib/types";
@@ -100,10 +101,16 @@ const wishInputSchema = z.object({
 
 export type WishInput = z.input<typeof wishInputSchema>;
 
-/** Never trust group ids from the client — only ones the caller actually belongs to. */
-function ownsEveryGroup(viewer: Viewer, groupIds: string[]): boolean {
-  const allowed = new Set(viewer.groups.map((group) => group.id as string));
-  return groupIds.every((id) => allowed.has(id));
+/**
+ * Never trust group ids from the client — only ones the caller actually
+ * belongs to. Their own branded ids back, or null if any one is not theirs.
+ */
+function ownedGroups(viewer: Viewer, groupIds: string[]): GroupId[] | null {
+  const allowed = new Map(
+    viewer.groups.map((group) => [group.id as string, group.id]),
+  );
+  const owned = groupIds.flatMap((id) => allowed.get(id) ?? []);
+  return owned.length === groupIds.length ? owned : null;
 }
 
 /**
@@ -202,7 +209,8 @@ export async function addWish(input: WishInput): Promise<ActionResult> {
     return { ok: false, error: text(issue.key, issue.params) };
   }
 
-  if (!ownsEveryGroup(viewer, parsed.data.groupIds)) {
+  const groupIds = ownedGroups(viewer, parsed.data.groupIds);
+  if (!groupIds) {
     return { ok: false, error: text("invalidGroup") };
   }
 
@@ -253,6 +261,14 @@ export async function addWish(input: WishInput): Promise<ActionResult> {
   revalidatePath("/", "layout");
   await notifyOwnerChanged(viewer.userId);
 
+  // The wish is saved whether or not its photo was, so it is news either way.
+  schedulePush({
+    kind: "wish-added",
+    wishId,
+    ownerId: viewer.userId,
+    groupIds,
+  });
+
   if (!photo.ok) {
     // The wish is already saved — pressing the button again would add a second
     // one, so the dialog stops offering it.
@@ -289,7 +305,7 @@ export async function updateWish(
     return { ok: false, error: text(issue.key, issue.params) };
   }
 
-  if (!ownsEveryGroup(viewer, parsed.data.groupIds)) {
+  if (!ownedGroups(viewer, parsed.data.groupIds)) {
     return { ok: false, error: text("invalidGroup") };
   }
 
@@ -412,6 +428,14 @@ export async function claimWish(wishId: string): Promise<ActionResult> {
   // peer in a different group than the claimer still needs to see this wish
   // go unavailable. docs/decisions/live-updates.md
   await notifyOwnerChanged(ownerId);
+  // Never to the owner: `pushRecipients` drops them, and their own bell's
+  // claim query would answer nothing if it did not.
+  schedulePush({
+    kind: "wish-claimed",
+    wishId: id.data,
+    ownerId,
+    claimerId: viewer.userId,
+  });
   return { ok: true };
 }
 
@@ -492,6 +516,19 @@ export async function fulfilWish(wishId: string): Promise<ActionResult> {
   await pruneWishPhotos(id.data, null);
 
   revalidatePath("/", "layout");
-  if (ownerId) await notifyOwnerChanged(ownerId);
+  if (ownerId) {
+    await notifyOwnerChanged(ownerId);
+    // The giver ended the secret by pressing the button; the owner is the
+    // one person left to tell. `data` is the new history record's id.
+    const recordId = idSchema.safeParse(data);
+    if (recordId.success) {
+      schedulePush({
+        kind: "wish-fulfilled",
+        recordId: recordId.data,
+        ownerId,
+        giverId: viewer.userId,
+      });
+    }
+  }
   return { ok: true };
 }

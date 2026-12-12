@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { signOut } from "@/app/actions/auth";
 import { setLocale } from "@/app/actions/locale";
 import { LOCALE_FLAGS } from "@/components/flag-icons";
+import { NotificationsItem } from "@/components/notifications-item";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,11 +18,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LOCALE_LABELS, otherLocale } from "@/i18n/config";
+import { turnPushOff } from "@/lib/push-client";
 import { cn, initial } from "@/lib/utils";
 import type { GroupRef } from "@/lib/types";
 
 /** Links the menu item to the form below it, which lives outside the menu. */
 const SIGN_OUT_FORM = "sign-out";
+
+/**
+ * PRIVACY-RULE: signing out forgets this browser's push subscription first,
+ * so whoever signs in on this device next is not told about the previous
+ * account — or, worse, about reservations of their own wishes.
+ * `turnPushOff` never throws, so it cannot keep anybody signed in.
+ * docs/decisions/push-notifications.md
+ */
+async function signOutHere() {
+  await turnPushOff();
+  await signOut();
+}
 
 /**
  * The same trick again, for the same reason. The same offer as
@@ -60,7 +74,7 @@ export function AccountMenu({
        * Outside the menu on purpose: Radix unmounts menu content on select, so a
        * form in there would be torn down mid-submit.
        */}
-      <form action={signOut} id={SIGN_OUT_FORM} className="hidden" />
+      <form action={signOutHere} id={SIGN_OUT_FORM} className="hidden" />
       <form
         action={setLocale.bind(null, other)}
         id={SET_LOCALE_FORM}
@@ -117,6 +131,8 @@ export function AccountMenu({
               {LOCALE_LABELS[other]}
             </button>
           </DropdownMenuItem>
+
+          <NotificationsItem />
 
           <DropdownMenuItem asChild>
             <button type="submit" form={SIGN_OUT_FORM}>

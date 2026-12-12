@@ -33,11 +33,36 @@ const nextConfig: NextConfig = {
     "**/page": ["node_modules/next/dist/compiled/@vercel/og/**"],
   },
 
+  /**
+   * The push-only service worker. `no-cache` so a changed worker reaches every
+   * browser on its next check rather than whenever a CDN lets go of it.
+   * docs/decisions/push-notifications.md
+   */
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache" },
+          {
+            key: "Content-Type",
+            value: "application/javascript; charset=utf-8",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'self'; script-src 'self'",
+          },
+        ],
+      },
+    ];
+  },
+
   experimental: {
     /**
      * Holds failed navigations, prefetches and Server Actions and retries them
-     * on reconnect. Stands in for the service worker this app deliberately does
-     * not have. docs/decisions/ui-patterns.md#the-installable-app
+     * on reconnect. Stands in for an offline-capable service worker, which this
+     * app deliberately does not have — its worker only shows pushes.
+     * docs/decisions/push-notifications.md
      */
     useOffline: true,
 

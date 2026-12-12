@@ -19,6 +19,7 @@ import {
   revokeInviteRow,
 } from "@/lib/data/invites";
 import { INVITE_EXPIRED_KEY, inviteUsable } from "@/lib/invites";
+import { schedulePush } from "@/lib/push-send";
 import { notifyChanged } from "@/lib/realtime";
 import { getSupabase } from "@/lib/supabase";
 import type { ActionResult } from "@/lib/types";
@@ -148,5 +149,12 @@ export async function joinWithInvite(token: string): Promise<ActionResult> {
 
   revalidatePath("/", "layout");
   await notifyChanged([invite.groupId]);
+  // Every way in — this action and `/join/[token]`, which calls it — passes
+  // here, and only a join that wrote a row does.
+  schedulePush({
+    kind: "member-joined",
+    groupId: invite.groupId,
+    memberId: viewer.userId,
+  });
   return { ok: true };
 }

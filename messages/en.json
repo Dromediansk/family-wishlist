@@ -3,7 +3,12 @@
     "label": "Account – {name}",
     "buying": "What I'm buying",
     "manageGroup": "Manage group",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "notificationsOn": "Notifications: on",
+    "notificationsOff": "Notifications: off",
+    "notificationsDenied": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
+    "notificationsIos": "On iPhone, add the app to your Home Screen first (Share → “Add to Home Screen”), then turn notifications on there.",
+    "notificationsFailed": "Couldn't turn notifications on. Try again."
   },
   "activity": {
     "label": "What's new",
@@ -84,7 +89,9 @@
     "inviteRevokeDenied": "Only its author or an admin can revoke this invite.",
     "joinFailed": "You could not be added to the group.",
     "signInFailed": "Sign-in could not be started.",
-    "signInIncomplete": "Sign-in didn't finish. Try again."
+    "signInIncomplete": "Sign-in didn't finish. Try again.",
+    "pushInvalid": "The browser sent invalid notification details.",
+    "pushSaveFailed": "Couldn't save the notification setting. Try again."
   },
   "family": {
     "everyone": "Everyone",

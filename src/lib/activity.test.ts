@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACTIVITY_LIMIT,
   activityFloor,
+  activityHref,
   activityKey,
   activityWindowStart,
   countUnseen,
@@ -10,6 +11,8 @@ import {
   mergeActivity,
   toAddedActivity,
   toClaimActivity,
+  toFulfilledActivity,
+  toJoinedActivity,
 } from "@/lib/activity";
 import { asGroupId, asUserId } from "@/lib/ids";
 import type { ActivityItem, GroupRef } from "@/lib/types";
@@ -300,5 +303,62 @@ describe("activityKey", () => {
     });
 
     expect(added).not.toBe(claimed);
+  });
+});
+
+describe("toFulfilledActivity", () => {
+  const row = {
+    id: "88888888-8888-4888-8888-888888888888",
+    owner_id: ZUZANA,
+    giver_id: PETER,
+    owner_name: "Zuzana",
+    giver_name: "Peter",
+    title: "Bicykel",
+    group_names: null,
+    fulfilled_at: "2026-09-15T10:00:00.000Z",
+  };
+
+  it("links the owner to what they received and the giver to what they gave", () => {
+    expect(activityHref(toFulfilledActivity(row, ZUZANA))).toBe("/received");
+    expect(activityHref(toFulfilledActivity(row, PETER))).toBe(
+      "/buying/history",
+    );
+  });
+
+  it("repairs a record written before group names were kept", () => {
+    const item = toFulfilledActivity(row, ZUZANA);
+    expect(item.kind === "wish-fulfilled" && item.groupNames).toEqual([]);
+  });
+});
+
+describe("toJoinedActivity", () => {
+  const row = {
+    user_id: PETER,
+    group_id: RODINA.id,
+    name: "Peter",
+    created_at: "2026-09-15T10:00:00.000Z",
+  };
+
+  it("labels the newcomer with their name in that group", () => {
+    const joined = toJoinedActivity(row, new Map([[RODINA.id, RODINA]]));
+    expect(joined).toEqual({
+      kind: "member-joined",
+      at: row.created_at,
+      member: { id: PETER, name: "Peter" },
+      group: RODINA,
+    });
+    expect(joined && activityHref(joined)).toBe(`/g/${RODINA.id}/family`);
+  });
+
+  it("builds nothing for a group that is not the reader's", () => {
+    expect(toJoinedActivity(row, new Map([[PRACA.id, PRACA]]))).toBeNull();
+  });
+});
+
+describe("activityHref", () => {
+  it("sends a wish line to the owner's list in the line's group", () => {
+    expect(activityHref(item("2026-09-15T10:00:00.000Z"))).toBe(
+      `/g/${RODINA.id}/member/${ZUZANA}`,
+    );
   });
 });
