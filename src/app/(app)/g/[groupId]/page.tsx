@@ -9,7 +9,6 @@ import { enterGroup } from "@/lib/data/access";
 import { getMemberSummaries } from "@/lib/data/members";
 import { getGroupNote } from "@/lib/data/notes";
 import { isConfigured } from "@/lib/supabase";
-import { isGroupAdmin } from "@/lib/visibility";
 
 /** One group's grid. Nobody else's members are reachable from here. */
 export default async function GroupPage({
@@ -41,7 +40,6 @@ export default async function GroupPage({
             groups={ctx.groups}
             currentId={ctx.groupId}
             name={ctx.groupName}
-            canManage={isGroupAdmin(ctx)}
           />
           <GroupNoteDialog groupId={ctx.groupId} note={note} />
         </div>
