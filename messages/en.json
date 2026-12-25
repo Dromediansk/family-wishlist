@@ -266,7 +266,7 @@
         "p1": "Everything below is necessary for the app to work — which is why there is no consent banner. None of it tracks you.",
         "auth": "<code>sb-*-auth-token*</code> and <code>sb-*-code-verifier</code> — your sign-in, and the safe completion of signing in through Google. The access token lasts an hour and is refreshed while you use the app.",
         "returnTo": "<code>wishlist-return-to</code> — ten minutes, not readable by JavaScript. It carries an opened invite across the sign-in and is deleted as soon as it has been used. This is what keeps the invite out of Google's hands.",
-        "locale": "<code>wishlist-locale</code> — a year, not readable by JavaScript. It remembers which language you chose in the menu. Until you choose one, the app follows your browser's language and no cookie is set.",
+        "locale": "<code>wishlist-locale</code> — a year, not readable by JavaScript. It remembers which language you chose. Until you choose one, the app follows your browser's language and no cookie is set.",
         "installPrompt": "<code>install_prompt_dismissed</code> in local storage — remembers that you dismissed the “add to home screen” prompt.",
         "p2": "Signing in is handled entirely on the server, so no session ever ends up in the browser's local storage."
       },

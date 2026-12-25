@@ -31,6 +31,11 @@ fallback is the name from whichever shared group **the viewer** joined first.
 Keyed off the viewer rather than the person being named, so one screen names
 everybody through the same group and cannot contradict itself.
 
+**Anybody may change their own**, in each group separately, from
+[Settings](ui-patterns.md#settings). `renameSelf` takes a group and never a
+membership, so there is no id with which to ask for somebody else's. Renaming
+other people is an admin's.
+
 ## Roles are per group
 
 Every check takes the group it is deciding about, and being an admin elsewhere
@@ -40,9 +45,9 @@ is not cover for anything.
 removed; otherwise nobody could manage that group again and the only way back
 would be the database.
 
-*Spravovať skupinu* appears behind the group's own title, and only where you are
-an admin of **that** group — it is offered by the one control that names a group,
-which is what keeps "admin of which?" from ever being a question.
+*Spravovať skupinu* appears behind the group's own title and on that group's row
+in Settings, and only where you are an admin of **that** group — it is offered
+only beside a group's name, which is what keeps "admin of which?" from ever being a question.
 [The group title is the switcher](ui-patterns.md#the-group-title-is-the-switcher)
 
 A hidden menu item is not a guard all the same: the page re-checks in its own

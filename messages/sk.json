@@ -266,7 +266,7 @@
         "p1": "Všetko nižšie je nevyhnutné na fungovanie appky — preto tu nie je žiadna lišta so súhlasom. Nič z toho ťa nesleduje.",
         "auth": "<code>sb-*-auth-token*</code> a <code>sb-*-code-verifier</code> — tvoje prihlásenie a bezpečné dokončenie prihlasovania cez Google. Prístupový token platí hodinu a obnovuje sa počas používania.",
         "returnTo": "<code>wishlist-return-to</code> — desať minút, neprístupné JavaScriptu. Prenesie otvorenú pozvánku cez prihlásenie a hneď po použití sa maže. Pozvánka takto neprechádza Googlom.",
-        "locale": "<code>wishlist-locale</code> — rok, neprístupné JavaScriptu. Pamätá si, ktorý jazyk máš vybratý v menu. Kým si nevyberieš, appka sa riadi jazykom prehliadača a žiadne cookie nevzniká.",
+        "locale": "<code>wishlist-locale</code> — rok, neprístupné JavaScriptu. Pamätá si, ktorý jazyk máš vybratý. Kým si nevyberieš, appka sa riadi jazykom prehliadača a žiadne cookie nevzniká.",
         "installPrompt": "<code>install_prompt_dismissed</code> v lokálnom úložisku — pamätá si, že ponuka „pridať na plochu“ bola odmietnutá.",
         "p2": "Prihlásenie sa odbavuje celé na serveri, takže v lokálnom úložisku prehliadača nikdy neskončí žiadna prihlasovacia session."
       },

@@ -37,7 +37,7 @@ somebody else a link to this app *in a particular language*.
 
 `src/i18n/request.ts` reads the cookie; with no cookie it negotiates
 `Accept-Language` and falls back to Slovak. There is no middleware, no redirect
-and no cookie written until somebody actually picks a language from the menu.
+and no cookie written until somebody actually picks a language.
 
 A visitor who never touches the switcher therefore carries no locale cookie at
 all — which is one fewer thing for the privacy page to have to explain, and one
@@ -175,15 +175,15 @@ left in `legal.ts` is the value alone.
 
 ## The client is not sent the whole catalogue
 
-`SERVER_ONLY_NAMESPACES` in the root layout holds `legal`, `metadata` and
-`errors` back from `NextIntlClientProvider`. `legal` is most of the file by
-weight and renders entirely on the server; the other two never cross the
-boundary either. The brief is grandparents on phones, and tens of kilobytes of
-policy prose in front of every route on every navigation works against it.
+`CLIENT_NAMESPACES` in the root layout lists what `NextIntlClientProvider`
+carries, and everything else stays on the server. `legal` is most of the file by
+weight and renders entirely there. The brief is grandparents on phones, and tens
+of kilobytes of policy prose in front of every route on every navigation works
+against it.
 
 This fails loudly rather than quietly: next-intl throws for a namespace the
-provider does not carry, so a new client component that needs one of the three
-says so the first time it renders.
+provider does not carry, so a new client component that needs one says so the
+first time it renders.
 
 ## `setLocale` is the second exception to the Server Action rules
 
@@ -192,12 +192,10 @@ to a browser, not an account, and has to work on `/`, `/privacy`, `/terms` and
 the 404, where nobody is signed in yet. There is no group to enter and no row to
 write, so no `WHERE` clause. And deliberately **no `notifyChanged`**: nothing
 changed for anybody else, and pinging the group would re-render every other
-member's tab because one person opened a menu.
+member's tab because one person changed a setting.
 
-That last property went unused for a long time. The switcher was one item in the
-avatar menu and the menu only rendered for a signed-in visitor, so nowhere a
-stranger could reach offered it at all — see
-[UI patterns](ui-patterns.md#language) for the button that now does.
+Needing no caller is what lets the header offer the switch to a stranger. Where
+each kind of reader finds it is in [UI patterns](ui-patterns.md#language).
 
 Steps 3 and 5 do apply — the input is validated against `LOCALES`, and
 `revalidatePath("/", "layout")` is what brings the whole page back in the new
@@ -205,12 +203,12 @@ language.
 
 ## Two labels live in code, not in the catalogues
 
-`LOCALE_LABELS` in `src/i18n/config.ts` — "Use English" and "Použiť
-slovenčinu". Each is written in the language it selects, so the menu item is
-legible to somebody who opened the menu precisely because they cannot read the
-rest of it. That property is why they are not in `sk.json` and `en.json`: a
-translator who found "Use English" sitting in the Slovak file would helpfully
-translate it, and the item would stop working for the person who needs it.
+`LOCALE_LABELS` in `src/i18n/config.ts` — "English" and "Slovensky". Each is
+written in the language it selects, so it is legible to somebody looking for it
+precisely because they cannot read the rest of the screen. That property is why
+they are not in `sk.json` and `en.json`: a translator who found "English"
+sitting in the Slovak file would helpfully translate it, and the control would
+stop working for the person who needs it.
 
 The flags are hand-drawn SVG in `src/components/flag-icons.tsx` for a duller
 reason: lucide has no flags, and the regional-indicator emoji 🇬🇧 and 🇸🇰

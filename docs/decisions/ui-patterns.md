@@ -9,46 +9,36 @@ The app is read in Slovak and in English, and which one is a cookie rather than
 a URL — the reasoning, the plural forms and what happens to error messages are
 all in [Language](language.md).
 
-What belongs here is the switcher. Whichever form it takes, the offer is **the
-other language and nothing else** — with two languages a pair of options or a
-submenu says the same thing at more length, and an item that states what it will
-do needs no state to read.
+What belongs here is where the choice is made. There are two places, because
+there are two kinds of reader:
 
-It takes two forms, because there are two places to put it:
+- **Signed in, a section of [Settings](#settings)** (`language-section.tsx`).
+  Both languages are listed and the current one is marked: on a page of
+  settings, a control has to say what is set, not only what it would change.
+- **Signed out, a button in the header** (`locale-switcher.tsx`), offering
+  **the other language and nothing else**. With two languages a pair of options
+  says the same thing at more length, and a button that states what it will do
+  needs no state to read. `setLocale` takes no caller precisely so it can work
+  on `/`, `/privacy`, `/terms` and the 404, where nobody has signed in.
 
-- **Signed in, one item in the avatar menu.** The menu is already where account
-  things live.
-- **Signed out, a button in the header** (`locale-switcher.tsx`). This is what
-  `setLocale` was always built for — it takes no caller precisely so it can work
-  where nobody has signed in — and for a long time nothing reached it. The
-  switcher lived inside the avatar menu, the menu inside the header, and the
-  header was mounted below the sign-in page, so `/`, `/privacy`, `/terms` and
-  the 404 had no way to change language at all.
+They are deliberately **not one component**: one shows a state, the other an
+offer. Everything that could actually drift — `LOCALE_LABELS`, `LOCALE_FLAGS`,
+`setLocale` — is shared already.
 
-They are deliberately **not one component**. Inside Radix the form has to be
-mounted outside `DropdownMenu` and reached by `form={id}`; standalone, the form
-wraps its button. One component covering both would need a prop that switches
-its whole structure. Everything that could actually drift — `otherLocale`,
-`LOCALE_LABELS`, `LOCALE_FLAGS`, `setLocale` — is shared already; what is
-duplicated is four lines of markup.
+Either way each language is named **in itself** — "English", "Slovensky" —
+whatever language the app is in. Somebody reaching for that control is quite
+likely doing it because they cannot read the rest of the screen, so a label in
+the current language would be the one thing on screen that had to be legible and
+was not.
 
-Either way the label is written **in the language it selects** — "Use English"
-while the app is Slovak, "Použiť slovenčinu" while it is English. Somebody
-reaching for that control is quite likely doing it because they cannot read the
-rest of the screen, so a label in the current language would be the one thing on
-screen that had to be legible and was not.
+Both therefore carry `lang`, or a screen reader voices "Slovensky" in an English
+accent. And that is also why the header button never hides its label on a narrow
+viewport the way the header's other labels do: the flags are `aria-hidden`, so
+the label *is* the button's accessible name — and a flag on its own is a poor
+sign for a language.
 
-Both therefore carry `lang`, or a screen reader voices "Použiť slovenčinu" in an
-English accent. And that is also why the standalone button never hides its label
-on a narrow viewport the way the header's other labels do: the flags are
-`aria-hidden`, so the label *is* the button's accessible name — and a flag on
-its own is a poor sign for a language.
-
-In the menu the form is mounted *outside* `DropdownMenu` and reached by id — the
-same trick **Odhlásiť sa** uses, and for the same reason: Radix unmounts menu
-content on select, so a form inside it would be torn down mid-submit. Standalone
-the form simply wraps its button. Both are plain `<form action={serverAction}>`,
-so the switch still works with JavaScript off.
+Both are plain `<form action={serverAction}>`, so the switch still works with
+JavaScript off.
 
 Names are collated with `Intl.Collator("sk")` in both languages, so Č sorts
 after C rather than after Z — and a list does not reshuffle itself when somebody
@@ -268,15 +258,32 @@ accepted:
   `/received`, `/g/[id]/family` or a member's list you go back to the grid
   first. The grid is one tap away — it is what the gift mark in the corner
   leads to — and those screens have no group title to hang a menu on.
-- ***Spravovať skupinu* moved off the account menu.** It is about one group, and
-  this is now the only control that names one. That also lets the account menu
-  stop asking which group is current, which it could only ever answer by reading
-  the path.
+- ***Spravovať skupinu* moved off the account menu.** It is about one group, so
+  it is offered only where a group is named: here, and on that group's row in
+  [Settings](#settings). That also lets the account menu stop asking which group
+  is current, which it could only ever answer by reading the path.
 
-**What is left in the account menu is account-level, and one thing is new
-there:** *Vytvoriť skupinu*. It cannot live behind the title — an account that
-has hit the cap, or one with no group at all, has no title to press — and it is
-the only route to `/start` for somebody who already has a group.
+## Settings
+
+`/settings` is where a person finds everything they set for themselves: their
+groups, notifications on this device, and the language. Those used to be split
+between the account menu and the group title, so finding one meant knowing
+where it lived. What is left in the account menu is somewhere to go — *Čo
+kupujem*, *Nastavenia* — and signing out.
+
+- **One page, not an area with sub-pages.** Three short sections scroll; an
+  index in front of them would only add taps.
+- **It links to a group's management page and does not absorb it.** Managing
+  stays under `/g/[groupId]/family`, inside the segment that proves membership,
+  and keeps its shortcut behind the group's title.
+- **It lists every group, so "which one?" never comes up**, and each row carries
+  what the reader is called there, with the way to change it.
+- **It serves an account in no group**, which still has a language to choose and
+  a group to create.
+- **A section with nothing to offer is not shown**, heading included — that is
+  notifications in a browser without push. The creation cap is the opposite
+  case: a sentence takes the button's place, because a control that silently
+  disappears explains nothing.
 
 ## A group tag
 

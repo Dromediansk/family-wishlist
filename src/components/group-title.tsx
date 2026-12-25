@@ -30,7 +30,7 @@ const HEADING = "min-w-0 text-2xl font-semibold text-balance break-words";
  * already proved the membership and there is nothing left to work out.
  *
  * `Spravovať skupinu` is here and not in the account menu because it is about
- * one group, and this is the only control that names one. A hidden menu item is
+ * one group, and this names one. Settings offers it too, on each group's row. A hidden menu item is
  * not a guard all the same — the page behind it re-checks.
  * docs/decisions/groups-and-invites.md#roles-are-per-group
  */

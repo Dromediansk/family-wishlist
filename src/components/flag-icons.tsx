@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/config";
  * regional-indicator emoji 🇬🇧 and 🇸🇰 — renders as the bare letters "GB" and
  * "SK" on Windows, where Chrome ships no flag glyphs at all.
  *
- * Both use a 3:2 box so the pair sits at one size in the menu, and both are
+ * Both use a 3:2 box so the pair sits at one size side by side, and both are
  * drawn coarser than the real thing: at 20px the Slovak coat of arms and the
  * Union Jack's counterchanged saltire are below the resolution that could show
  * them. What has to survive is which flag it is.

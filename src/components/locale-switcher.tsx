@@ -22,7 +22,7 @@ export async function LocaleSwitcher() {
       {/*
        * `lang` because the label is deliberately written in the language it
        * selects while the document says the other — without it a screen reader
-       * reads "Použiť slovenčinu" in an English voice. The flags are decorative,
+       * reads "Slovensky" in an English voice. The flags are decorative,
        * so that label is also the button's only accessible name: it cannot be
        * hidden on narrow screens the way the header's other labels are.
        */}
