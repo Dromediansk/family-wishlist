@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { GroupId } from "@/lib/ids";
 
-/** The one field, named for both the form data and the label. */
+/** Ties the label to the one field. */
 const FIELD = "own-name";
 
 /** What the reader is called in one group, changed by the reader. */
@@ -36,10 +36,13 @@ export function RenameSelfDialog({
 }) {
   const t = useTranslations("settings");
   const [open, setOpen] = useState(false);
+  // Controlled, because React resets an uncontrolled field once the form action
+  // ends — a refusal would take what was typed with it.
+  const [value, setValue] = useState(name);
   const [error, setError] = useState<string | null>(null);
 
-  async function submit(formData: FormData) {
-    const result = await renameSelf(groupId, String(formData.get(FIELD) ?? ""));
+  async function submit() {
+    const result = await renameSelf(groupId, value);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -53,6 +56,7 @@ export function RenameSelfDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
+        if (next) setValue(name);
         // A closed dialog keeps no refusal to greet the next attempt with.
         if (!next) setError(null);
       }}
@@ -81,8 +85,8 @@ export function RenameSelfDialog({
               <Label htmlFor={FIELD}>{t("rename.label")}</Label>
               <Input
                 id={FIELD}
-                name={FIELD}
-                defaultValue={name}
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
                 maxLength={50}
                 autoFocus
                 required
