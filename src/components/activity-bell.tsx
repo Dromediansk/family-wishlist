@@ -1,12 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, startTransition, useState } from "react";
-import { BellIcon } from "lucide-react";
+import { startTransition, useState } from "react";
+import {
+  BellIcon,
+  GiftIcon,
+  PackageCheckIcon,
+  StarIcon,
+  UserRoundPlusIcon,
+  UsersRoundIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { markActivitySeen } from "@/app/actions/activity";
-import { GroupBadges } from "@/components/group-tags";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,6 +38,14 @@ import { cn } from "@/lib/utils";
 /** Past this the badge stops counting and starts meaning "a lot". */
 const BADGE_MAX = 9;
 
+/** What the news is about. Never a bare plus: in a circle it reads as "add". */
+const KIND_ICON: Record<ActivityItem["kind"], LucideIcon> = {
+  "wish-added": StarIcon,
+  "wish-claimed": GiftIcon,
+  "wish-fulfilled": PackageCheckIcon,
+  "member-joined": UserRoundPlusIcon,
+};
+
 function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
   const t = useTranslations("activity");
   const href = activityHref(item);
@@ -40,6 +55,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
       return (
         <Row
           href={href}
+          icon={KIND_ICON[item.kind]}
           label={t("wishAdded")}
           title={item.title}
           detail={item.owner.name}
@@ -52,6 +68,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
       return (
         <Row
           href={href}
+          icon={KIND_ICON[item.kind]}
           label={t("wishClaimed")}
           title={item.title}
           detail={
@@ -71,6 +88,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
       return (
         <Row
           href={href}
+          icon={KIND_ICON[item.kind]}
           label={t("wishFulfilled")}
           title={item.title}
           detail={t("wishFulfilledDetail", {
@@ -86,6 +104,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
       return (
         <Row
           href={href}
+          icon={KIND_ICON[item.kind]}
           label={t("memberJoined")}
           title={item.member.name}
           groupNames={[item.group.name]}
@@ -97,6 +116,7 @@ function ActivityRow({ item, isNew }: { item: ActivityItem; isNew: boolean }) {
 
 function Row({
   href,
+  icon: Icon,
   label,
   title,
   detail,
@@ -104,6 +124,7 @@ function Row({
   isNew,
 }: {
   href: string;
+  icon: LucideIcon;
   label: string;
   title: string;
   /** Absent where the title already carries the only name — a new member. */
@@ -117,34 +138,66 @@ function Row({
     <DropdownMenuItem asChild>
       <Link
         href={href}
-        className={cn(
-          "flex flex-col items-start gap-0.5 border-l-2",
-          isNew ? "border-primary bg-accent/40" : "border-transparent",
-        )}
+        className={cn("items-start gap-3", isNew && "bg-accent/50")}
       >
-        <span className="text-xs font-semibold uppercase tracking-wide">
-          {label}
-          {/* The colour alone would say this to sighted readers only. */}
-          {isNew ? <span className="sr-only">{t("unread")}</span> : null}
+        <span
+          aria-hidden
+          className={cn(
+            "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full",
+            isNew
+              ? "bg-primary/15 text-primary"
+              : "bg-secondary text-muted-foreground",
+          )}
+        >
+          <Icon />
         </span>
-        <span className="w-full truncate font-medium">{title}</span>
-        {/* The names and the tag share a line, the tag pushed to its end, so
-            the badges line up down the menu however long the names run. A
-            handed-over gift may have kept no group names at all. */}
-        <div className="flex w-full items-center gap-2">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-muted-foreground flex items-center justify-between gap-3 text-sm">
+            <span className="shrink-0">
+              {label}
+              {/* The colour alone would say this to sighted readers only. */}
+              {isNew ? <span className="sr-only">{t("unread")}</span> : null}
+            </span>
+            <GroupLabel names={groupNames} />
+          </span>
+          <span className="truncate font-semibold">{title}</span>
           {detail ? (
-            <span className="text-muted-foreground min-w-0 truncate text-sm">
+            <span className="text-muted-foreground truncate text-sm">
               {detail}
             </span>
           ) : null}
-          {groupNames.length > 0 ? (
-            <div className="ml-auto flex justify-end">
-              <GroupBadges names={groupNames} />
-            </div>
-          ) : null}
-        </div>
+        </span>
       </Link>
     </DropdownMenuItem>
+  );
+}
+
+/**
+ * The row's group, in its top right corner. One line however many groups a
+ * handed-over gift reached: the first by name, the rest as a count. It may have
+ * kept no names at all.
+ * docs/decisions/ui-patterns.md#a-group-tag
+ */
+function GroupLabel({ names }: { names: readonly string[] }) {
+  const t = useTranslations("common");
+  if (names.length === 0) return null;
+
+  const all = names.join(", ");
+  return (
+    <span className="flex min-w-0 items-center gap-1" title={all}>
+      <UsersRoundIcon aria-hidden className="size-3.5!" />
+      <span className="sr-only">
+        {t("visibleInGroup")} {all}
+      </span>
+      <span aria-hidden className="truncate">
+        {names[0]}
+      </span>
+      {names.length > 1 ? (
+        <span aria-hidden className="shrink-0">
+          +{names.length - 1}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -215,7 +268,8 @@ export function ActivityBell({
 
       <DropdownMenuContent
         align="end"
-        className="max-h-96 w-80 overflow-y-auto"
+        collisionPadding={12}
+        className="max-h-[min(30rem,var(--radix-dropdown-menu-content-available-height))] w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto"
       >
         <DropdownMenuLabel>{t("label")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -225,12 +279,15 @@ export function ActivityBell({
             {t("empty")}
           </p>
         ) : (
-          items.map((item, index) => (
-            <Fragment key={activityKey(item)}>
-              {index > 0 ? <DropdownMenuSeparator /> : null}
-              <ActivityRow item={item} isNew={index < newCount} />
-            </Fragment>
-          ))
+          <div className="flex flex-col gap-1">
+            {items.map((item, index) => (
+              <ActivityRow
+                key={activityKey(item)}
+                item={item}
+                isNew={index < newCount}
+              />
+            ))}
+          </div>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
