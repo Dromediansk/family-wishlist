@@ -1,6 +1,7 @@
 import en from "../../messages/en.json";
 import sk from "../../messages/sk.json";
 import { LOCALE_LABELS } from "../../src/i18n/config";
+import { open } from "../fixtures/open";
 import { createAccount, deleteAccount, signIn } from "../fixtures/session";
 import { newRunId } from "../fixtures/stack";
 import {
@@ -19,11 +20,12 @@ test("a member changes their own name in one group and not the other", async ({
   const secondGroupId = await createSecondGroup(world, "Druhé Meno");
   try {
     await page.goto(`/g/${world.groupId}`);
-    await page
-      .getByRole("button", {
+    await open(
+      page.getByRole("button", {
         name: sk.account.label.replace("{name}", world.giver.name),
-      })
-      .click();
+      }),
+      page.getByRole("menu"),
+    );
     await page.getByRole("menuitem", { name: sk.account.settings }).click();
     await expect(page).toHaveURL(/\/settings$/);
 
@@ -70,8 +72,11 @@ test("somebody in no group creates one from Settings", async ({ browser }) => {
       page.getByRole("heading", { name: sk.settings.title, level: 1 }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: sk.groups.create.action }).click();
     const dialog = page.getByRole("dialog");
+    await open(
+      page.getByRole("button", { name: sk.groups.create.action }),
+      dialog,
+    );
     await dialog
       .getByLabel(sk.groups.create.nameLabel)
       .fill(`E2E founded ${runId}`);
