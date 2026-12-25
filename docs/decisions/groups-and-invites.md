@@ -45,13 +45,11 @@ is not cover for anything.
 removed; otherwise nobody could manage that group again and the only way back
 would be the database.
 
-*Spravovať skupinu* appears behind the group's own title and on that group's row
-in Settings, and only where you are an admin of **that** group — it is offered
-only beside a group's name, which is what keeps "admin of which?" from ever
-being a question.
-[The group title is the switcher](ui-patterns.md#the-group-title-is-the-switcher)
+*Spravovať* appears on a group's row in [Settings](ui-patterns.md#settings), and
+only where you are an admin of **that** group — it is offered only beside a
+group's name, which is what keeps "admin of which?" from ever being a question.
 
-A hidden menu item is not a guard all the same: the page re-checks in its own
+A hidden link is not a guard all the same: the page re-checks in its own
 body and redirects, and every action behind it re-checks for itself.
 
 ## The creation cap

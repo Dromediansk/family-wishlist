@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckIcon, ChevronDownIcon, SettingsIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -9,10 +9,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { groupTitleHasMenu } from "@/lib/groups";
 import type { GroupId } from "@/lib/ids";
 import { cn } from "@/lib/utils";
 import type { GroupRef } from "@/lib/types";
@@ -28,27 +26,20 @@ const HEADING = "min-w-0 text-2xl font-semibold text-balance break-words";
  * Which group is current arrives as a prop, not read off the path: unlike the
  * header this renders *inside* the segment that names one, so the page has
  * already proved the membership and there is nothing left to work out.
- *
- * `Spravovať skupinu` is offered only where a group is named — here, and on its
- * row in Settings. A hidden menu item is not a guard all the same: the page
- * behind it re-checks.
- * docs/decisions/groups-and-invites.md#roles-are-per-group
  */
 export function GroupTitle({
   groups,
   currentId,
   name,
-  canManage,
 }: {
   groups: readonly GroupRef[];
   currentId: GroupId;
   name: string;
-  canManage: boolean;
 }) {
   const t = useTranslations("groups.switcher");
-  const account = useTranslations("account");
 
-  if (!groupTitleHasMenu(groups, canManage)) {
+  // With no other group to go to, the menu would be a control that does nothing.
+  if (groups.length < 2) {
     return <h1 className={HEADING}>{name}</h1>;
   }
 
@@ -94,18 +85,6 @@ export function GroupTitle({
             </Link>
           </DropdownMenuItem>
         ))}
-
-        {canManage ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href={`/g/${currentId}/family`}>
-                <SettingsIcon />
-                {account("manageGroup")}
-              </Link>
-            </DropdownMenuItem>
-          </>
-        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

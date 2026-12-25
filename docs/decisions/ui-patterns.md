@@ -238,13 +238,10 @@ second copy of that name in the chrome, next to two controls that switch
 nothing, had to be learned. Here there is nothing to learn — the title is the
 subject, and pressing the subject offers the others.
 
-**It stops being a control when it has nowhere to go.** `groupTitleHasMenu`
-decides, and the two halves of it are different questions: another group to move
-to, or — for an admin alone in one group — that group's own management page.
-Below that it renders as the plain heading it always was, not as a disabled
-button. This is deliberately **not** `groupsWorthNaming`, which asks whether a
-name *distinguishes* anything; the two would drift the moment the admin half
-moved.
+**It stops being a control when it has nowhere to go.** With no second group to
+move to it renders as the plain heading it always was, not as a disabled button
+— for an admin too, because managing a group is not switching and lives in
+[Settings](#settings).
 
 **The trigger lives inside the `h1`, not instead of it.** The name is the page's
 heading first. A `<button>` in the heading's place would take the page out of
@@ -259,10 +256,10 @@ accepted:
   first. It is one tap away — it is what the gift mark in the corner leads to —
   and those screens have no group title to hang a menu on. [Settings](#settings)
   links to every group too.
-- ***Spravovať skupinu* moved off the account menu.** It is about one group, so
-  it is offered only where a group is named: here, and on that group's row in
-  [Settings](#settings). That also lets the account menu stop asking which group
-  is current, which it could only ever answer by reading the path.
+- **The menu switches and does nothing else.** Managing a group is offered on
+  that group's row in [Settings](#settings). That also lets the account menu
+  stop asking which group is current, which it could only ever answer by reading
+  the path.
 
 ## Settings
 
@@ -278,8 +275,7 @@ kupujem*, *Nastavenia* — and signing out.
   only section that grows with the account; anywhere else it would push the
   language, or the way to a new group, further down with every group joined.
 - **It links to a group's management page and does not absorb it.** Managing
-  stays under `/g/[groupId]/family`, inside the segment that proves membership,
-  and keeps its shortcut behind the group's title.
+  stays under `/g/[groupId]/family`, inside the segment that proves membership.
 - **It lists every group, so "which one?" never comes up**, and each row carries
   what the reader is called there, with the way to change it.
 - **It serves an account in no group**, which still has a language to choose and

@@ -26,7 +26,7 @@ export default async function FamilyPage({
   const ctx = await enterGroup(groupId);
   if (!ctx) notFound();
 
-  // The menu item is hidden from non-admins, but the URL is guessable, and an
+  // The link is hidden from non-admins, but the URL is guessable, and an
   // admin of one group is nobody in another. Every action on the page re-checks
   // for itself as well.
   if (!isGroupAdmin(ctx)) redirect(`/g/${ctx.groupId}`);
