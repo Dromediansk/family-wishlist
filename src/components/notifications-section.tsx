@@ -51,7 +51,6 @@ export function NotificationsSection() {
   if (!mode) return null;
 
   async function toggle() {
-    if (busy) return;
     if (mode === "ios") {
       setNote("ios");
       return;

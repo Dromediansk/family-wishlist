@@ -47,7 +47,8 @@ would be the database.
 
 *Spravovať skupinu* appears behind the group's own title and on that group's row
 in Settings, and only where you are an admin of **that** group — it is offered
-only beside a group's name, which is what keeps "admin of which?" from ever being a question.
+only beside a group's name, which is what keeps "admin of which?" from ever
+being a question.
 [The group title is the switcher](ui-patterns.md#the-group-title-is-the-switcher)
 
 A hidden menu item is not a guard all the same: the page re-checks in its own

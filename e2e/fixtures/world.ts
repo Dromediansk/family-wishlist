@@ -52,7 +52,7 @@ async function join(
  */
 type Step = () => Promise<unknown>;
 
-async function deleteAll(steps: readonly Step[]) {
+export async function deleteAll(steps: readonly Step[]) {
   const failures: unknown[] = [];
   for (const step of steps) {
     try {

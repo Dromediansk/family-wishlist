@@ -1,8 +1,9 @@
 import type { GroupId } from "@/lib/ids";
 import type { Viewer } from "@/lib/types";
+import { isGroupAdmin } from "@/lib/visibility";
 
 /** One row of the Settings page's group list. */
-export type SettingsGroup = {
+type SettingsGroup = {
   id: GroupId;
   name: string;
   /** What the reader is called in this group. */
@@ -23,6 +24,6 @@ export function settingsGroups(viewer: Viewer): SettingsGroup[] {
     id: group.id,
     name: group.name,
     ownName: ownNames?.get(group.id) ?? "?",
-    canManage: group.role === "admin",
+    canManage: isGroupAdmin(group),
   }));
 }

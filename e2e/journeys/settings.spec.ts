@@ -5,6 +5,7 @@ import { createAccount, deleteAccount, signIn } from "../fixtures/session";
 import { newRunId } from "../fixtures/stack";
 import {
   createSecondGroup,
+  deleteAll,
   deleteGroup,
   expect,
   test,
@@ -82,10 +83,13 @@ test("somebody in no group creates one from Settings", async ({ browser }) => {
       page.getByRole("heading", { name: `E2E founded ${runId}` }),
     ).toBeVisible();
   } finally {
-    // By hand and first: the group outlives the account that made it.
-    if (groupId) await deleteGroup(groupId);
-    await context.close();
-    await deleteAccount(founder);
+    // The group by hand: it outlives the account that made it.
+    const founded = groupId;
+    await deleteAll([
+      ...(founded ? [() => deleteGroup(founded)] : []),
+      () => context.close(),
+      () => deleteAccount(founder),
+    ]);
   }
 });
 

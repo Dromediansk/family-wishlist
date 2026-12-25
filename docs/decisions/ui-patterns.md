@@ -256,8 +256,9 @@ accepted:
 
 - **This menu is reachable only from a group's grid.** From `/buying`,
   `/received`, `/g/[id]/family` or a member's list you go back to the grid
-  first, or through [Settings](#settings), which links to every group. The grid is one tap away — it is what the gift mark in the corner
-  leads to — and those screens have no group title to hang a menu on.
+  first. It is one tap away — it is what the gift mark in the corner leads to —
+  and those screens have no group title to hang a menu on. [Settings](#settings)
+  links to every group too.
 - ***Spravovať skupinu* moved off the account menu.** It is about one group, so
   it is offered only where a group is named: here, and on that group's row in
   [Settings](#settings). That also lets the account menu stop asking which group

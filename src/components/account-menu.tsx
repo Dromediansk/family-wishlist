@@ -37,14 +37,10 @@ async function signOutHere() {
  * Takes a name and the viewer's own groups — never a member row and never
  * anything wish-shaped.
  *
- * Every entry here is account-level, and deliberately so: this menu is reached
- * from screens that belong to no one group, so it must not ask which group is
- * current. Managing one is per group, and is offered where a group is named:
- * on its own title, and on its row in Settings. What a person sets for themselves is one entry, `/settings`, and
- * an account in no group gets it too. What the viewer is buying spans every
- * group, so that entry needs only a group somewhere — an account with none has
- * nothing to reserve.
- * docs/decisions/ui-patterns.md#the-group-title-is-the-switcher
+ * Every entry is account-level: this menu is reached from screens that belong
+ * to no one group, so it must not ask which is current. Only what the viewer is
+ * buying needs a group somewhere — with none there is nothing to reserve.
+ * docs/decisions/ui-patterns.md#settings
  */
 export function AccountMenu({
   name,
