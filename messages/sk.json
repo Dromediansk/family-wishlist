@@ -4,12 +4,7 @@
     "buying": "Čo kupujem",
     "settings": "Nastavenia",
     "manageGroup": "Spravovať skupinu",
-    "signOut": "Odhlásiť sa",
-    "notificationsOn": "Upozornenia: zapnuté",
-    "notificationsOff": "Upozornenia: vypnuté",
-    "notificationsDenied": "Upozornenia sú v tomto prehliadači zablokované. Povoľ ich v nastaveniach stránky a skús to znova.",
-    "notificationsIos": "Na iPhone najprv pridaj appku na plochu (ikona zdieľania → „Add to Home Screen“) a upozornenia zapni v nej.",
-    "notificationsFailed": "Upozornenia sa nepodarilo zapnúť. Skús to znova."
+    "signOut": "Odhlásiť sa"
   },
   "activity": {
     "label": "Novinky",
@@ -433,6 +428,18 @@
       "description": "Platí len v tejto skupine a uvidia ho všetci v nej.",
       "label": "Meno",
       "save": "Uložiť"
+    },
+    "notifications": {
+      "title": "Upozornenia",
+      "device": "Na tomto zariadení",
+      "on": "Zapnuté",
+      "off": "Vypnuté",
+      "denied": "Upozornenia sú v tomto prehliadači zablokované. Povoľ ich v nastaveniach stránky a skús to znova.",
+      "ios": "Na iPhone najprv pridaj appku na plochu (ikona zdieľania → „Add to Home Screen“) a upozornenia zapni v nej.",
+      "failed": "Upozornenia sa nepodarilo zapnúť. Skús to znova."
+    },
+    "language": {
+      "title": "Jazyk"
     }
   },
   "setup": {

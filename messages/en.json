@@ -4,12 +4,7 @@
     "buying": "What I'm buying",
     "settings": "Settings",
     "manageGroup": "Manage group",
-    "signOut": "Sign out",
-    "notificationsOn": "Notifications: on",
-    "notificationsOff": "Notifications: off",
-    "notificationsDenied": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
-    "notificationsIos": "On iPhone, add the app to your Home Screen first (Share → “Add to Home Screen”), then turn notifications on there.",
-    "notificationsFailed": "Couldn't turn notifications on. Try again."
+    "signOut": "Sign out"
   },
   "activity": {
     "label": "What's new",
@@ -433,6 +428,18 @@
       "description": "It applies to this group only, and everyone in it will see it.",
       "label": "Name",
       "save": "Save"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "device": "On this device",
+      "on": "On",
+      "off": "Off",
+      "denied": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
+      "ios": "On iPhone, add the app to your Home Screen first (Share → “Add to Home Screen”), then turn notifications on there.",
+      "failed": "Couldn't turn notifications on. Try again."
+    },
+    "language": {
+      "title": "Language"
     }
   },
   "setup": {

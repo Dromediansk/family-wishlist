@@ -4,6 +4,8 @@ import { ArrowLeftIcon, UsersIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { CreateGroupDialog } from "@/components/create-group-dialog";
+import { LanguageSection } from "@/components/language-section";
+import { NotificationsSection } from "@/components/notifications-section";
 import { RenameSelfDialog } from "@/components/rename-self-dialog";
 import { SetupRequired } from "@/components/setup-required";
 import { Button } from "@/components/ui/button";
@@ -31,7 +33,7 @@ export default async function SettingsPage() {
   const t = await getTranslations("settings");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-4">
           <Link href="/">
@@ -44,6 +46,8 @@ export default async function SettingsPage() {
       <h1 className="text-2xl font-semibold text-balance">{t("title")}</h1>
 
       <GroupsSection viewer={access.viewer} />
+      <NotificationsSection />
+      <LanguageSection />
     </div>
   );
 }

@@ -10,9 +10,8 @@ import { LOCALE_LABELS, otherLocale } from "@/i18n/config";
  * right-hand half when nobody is signed in, which is the only chrome a stranger
  * gets — and the reason `setLocale` was built to need no caller.
  *
- * The same offer as the avatar menu's item in `account-menu.tsx`, in the shape a
- * menu cannot use. Why they are two components rather than one, and what is
- * shared so nothing drifts: docs/decisions/ui-patterns.md#language
+ * Signed in, both languages are listed on the Settings page instead —
+ * `language-section.tsx`. docs/decisions/ui-patterns.md#language
  */
 export async function LocaleSwitcher() {
   const other = otherLocale(await getLocale());

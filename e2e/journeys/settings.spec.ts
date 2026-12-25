@@ -1,4 +1,6 @@
+import en from "../../messages/en.json";
 import sk from "../../messages/sk.json";
+import { LOCALE_LABELS } from "../../src/i18n/config";
 import { createAccount, deleteAccount, signIn } from "../fixtures/session";
 import { newRunId } from "../fixtures/stack";
 import {
@@ -85,4 +87,18 @@ test("somebody in no group creates one from Settings", async ({ browser }) => {
     await context.close();
     await deleteAccount(founder);
   }
+});
+
+test("the language is chosen in Settings", async ({ world }) => {
+  const { page } = world.giver;
+  await page.goto("/settings");
+  await page.getByRole("button", { name: LOCALE_LABELS.en }).click();
+
+  await expect(
+    page.getByRole("heading", { name: en.settings.title, level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("button", { name: LOCALE_LABELS.en }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
