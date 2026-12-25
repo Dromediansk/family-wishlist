@@ -2,6 +2,7 @@
   "account": {
     "label": "Account – {name}",
     "buying": "What I'm buying",
+    "settings": "Settings",
     "manageGroup": "Manage group",
     "signOut": "Sign out",
     "notificationsOn": "Notifications: on",
@@ -415,6 +416,24 @@
     "description": "Wishes that came true, and who granted them.",
     "empty": "You haven't received a gift yet.",
     "personLabel": "from:"
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back",
+    "groups": {
+      "title": "Groups",
+      "ownName": "Your name: {name}",
+      "rename": "Change name",
+      "renameIn": "Change name in {group}",
+      "manage": "Manage",
+      "manageIn": "Manage {group}"
+    },
+    "rename": {
+      "title": "Your name in {group}",
+      "description": "It applies to this group only, and everyone in it will see it.",
+      "label": "Name",
+      "save": "Save"
+    }
   },
   "setup": {
     "title": "One more step — connect a database",

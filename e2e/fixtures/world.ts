@@ -94,12 +94,30 @@ async function tracked(
 
 /** By hand: `groups.created_by` is ON DELETE SET NULL, so a group outlives
  * the account that made it. */
-async function deleteGroup(groupId: string) {
+export async function deleteGroup(groupId: string) {
   const { error } = await adminClient()
     .from("groups")
     .delete()
     .eq("id", groupId);
   if (error) throw error;
+}
+
+/**
+ * A second group with the giver in it as an ordinary member, called `name`
+ * there — for what is per group about a person. The world's teardown does not
+ * know about it, so the caller removes it with `deleteGroup`.
+ */
+export async function createSecondGroup(
+  world: World,
+  name: string,
+): Promise<string> {
+  const [groupId] = await withUndo(async (undo) => {
+    const id = await makeGroup(world.runId, world.owner.userId, "E2E second");
+    undo(() => deleteGroup(id));
+    await join(id, world.giver.userId, name, "member");
+    return id;
+  });
+  return groupId;
 }
 
 /** An account of its own, in a group of its own. */

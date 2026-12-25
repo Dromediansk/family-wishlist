@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { LogOutIcon, PlusIcon, ShoppingBagIcon } from "lucide-react";
+import {
+  LogOutIcon,
+  PlusIcon,
+  SettingsIcon,
+  ShoppingBagIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { signOut } from "@/app/actions/auth";
@@ -104,6 +109,13 @@ export function AccountMenu({
               </Link>
             </DropdownMenuItem>
           ) : null}
+
+          <DropdownMenuItem asChild>
+            <Link href="/settings">
+              <SettingsIcon />
+              {t("settings")}
+            </Link>
+          </DropdownMenuItem>
 
           {/*
            * The only way to `/start` for an account that already has a group:

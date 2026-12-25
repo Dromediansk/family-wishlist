@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { firstIssue, getErrorText } from "@/i18n/errors";
-import { requireGroupAdmin } from "@/lib/data/access";
+import { requireGroup, requireGroupAdmin } from "@/lib/data/access";
 import { countGroupAdmins, getMembershipRole } from "@/lib/data/members";
 import { notifyChanged } from "@/lib/realtime";
 import { getSupabase } from "@/lib/supabase";
@@ -57,6 +57,48 @@ export async function renameMember(
 
   revalidatePath("/", "layout");
   await notifyChanged([permitted.ctx.groupId]);
+  return { ok: true };
+}
+
+/**
+ * What the caller is called in one group — theirs to choose, admin or not.
+ *
+ * Takes no membership id: the row comes from the context `requireGroup` proved,
+ * so there is no way to ask for somebody else's. Renaming others is
+ * `renameMember`'s, and an admin's.
+ * docs/decisions/groups-and-invites.md#names-are-per-group
+ */
+export async function renameSelf(
+  groupId: string,
+  newName: string,
+): Promise<ActionResult> {
+  const permitted = await requireGroup(groupId);
+  if (!permitted.ok) return permitted;
+  const { ctx } = permitted;
+
+  const text = await getErrorText();
+
+  const name = nameSchema.safeParse(newName);
+  if (!name.success) {
+    const issue = firstIssue(name.error);
+    return { ok: false, error: text(issue.key, issue.params) };
+  }
+
+  const { data, error } = await getSupabase()
+    .from("memberships")
+    .update({ name: name.data })
+    .eq("id", ctx.membershipId)
+    .eq("group_id", ctx.groupId)
+    .select("id");
+
+  if (error) return { ok: false, error: error.message };
+  // Removed from the group between the check and the write.
+  if (!data || data.length === 0) {
+    return { ok: false, error: text("notYourGroup") };
+  }
+
+  revalidatePath("/", "layout");
+  await notifyChanged([ctx.groupId]);
   return { ok: true };
 }
 

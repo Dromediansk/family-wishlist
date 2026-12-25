@@ -2,6 +2,7 @@
   "account": {
     "label": "Účet – {name}",
     "buying": "Čo kupujem",
+    "settings": "Nastavenia",
     "manageGroup": "Spravovať skupinu",
     "signOut": "Odhlásiť sa",
     "notificationsOn": "Upozornenia: zapnuté",
@@ -415,6 +416,24 @@
     "description": "Splnené želania a kto ti ich daroval.",
     "empty": "Zatiaľ ti nikto nič nedaroval.",
     "personLabel": "od:"
+  },
+  "settings": {
+    "title": "Nastavenia",
+    "back": "Späť",
+    "groups": {
+      "title": "Skupiny",
+      "ownName": "Tvoje meno: {name}",
+      "rename": "Zmeniť meno",
+      "renameIn": "Zmeniť meno v skupine {group}",
+      "manage": "Spravovať",
+      "manageIn": "Spravovať skupinu {group}"
+    },
+    "rename": {
+      "title": "Tvoje meno v skupine {group}",
+      "description": "Platí len v tejto skupine a uvidia ho všetci v nej.",
+      "label": "Meno",
+      "save": "Uložiť"
+    }
   },
   "setup": {
     "title": "Ešte krok — pripoj databázu",
