@@ -254,9 +254,9 @@ pages by their title.
 Two consequences follow from the header losing the control, and both are
 accepted:
 
-- **Switching is reachable only from a group's grid.** From `/buying`,
+- **This menu is reachable only from a group's grid.** From `/buying`,
   `/received`, `/g/[id]/family` or a member's list you go back to the grid
-  first. The grid is one tap away — it is what the gift mark in the corner
+  first, or through [Settings](#settings), which links to every group. The grid is one tap away — it is what the gift mark in the corner
   leads to — and those screens have no group title to hang a menu on.
 - ***Spravovať skupinu* moved off the account menu.** It is about one group, so
   it is offered only where a group is named: here, and on that group's row in

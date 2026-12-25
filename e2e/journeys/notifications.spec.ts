@@ -59,7 +59,8 @@ test("notifications are saved for this browser and forgotten on sign-out", async
   await page.goto("/settings");
 
   const toggle = page.getByRole("switch", {
-    name: sk.settings.notifications.device,
+    // Both halves: heard on its own, "on this device" does not say what is.
+    name: `${sk.settings.notifications.title} ${sk.settings.notifications.device}`,
   });
   // A reused local dev server started without VAPID keys hides the switch —
   // playwright.config.ts. CI always starts its own, with keys. The switch only

@@ -65,8 +65,8 @@ async function HeaderRight() {
   /*
    * The header spans every group, so the avatar wears the account-level name —
    * `preferredName`'s default, the label from whichever group the viewer joined
-   * first. Nothing here works out which group is current: the one control that
-   * names one is the group's own title, inside the segment that proves it.
+   * first. Nothing here works out which group is current: only a group's own
+   * pages know that, inside the segment that proves it.
    */
   const name = groupless
     ? await getAccountName(viewer)

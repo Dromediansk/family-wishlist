@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config";
  * Union Jack's counterchanged saltire are below the resolution that could show
  * them. What has to survive is which flag it is.
  *
- * No size class: the menu item sizes bare svg children via `[&_svg]:size-5`.
+ * No size class: `Button` sizes bare svg children via `[&_svg]:size-5`.
  */
 
 export function FlagEn() {

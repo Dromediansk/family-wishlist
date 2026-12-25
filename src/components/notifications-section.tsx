@@ -17,7 +17,8 @@ import {
 /** Why the switch is not on — each a key under `settings.notifications`. */
 type Note = "denied" | "ios" | "failed";
 
-/** Names the switch, which itself shows only its state. */
+/** Together these name the switch, which itself shows only its state. */
+const HEADING = "notifications-heading";
 const LABEL = "notifications-device";
 
 /**
@@ -74,7 +75,9 @@ export function NotificationsSection() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold text-balance">{t("title")}</h2>
+      <h2 id={HEADING} className="text-xl font-semibold text-balance">
+        {t("title")}
+      </h2>
       <Card className="gap-3 py-4">
         <div className="flex items-center justify-between gap-3">
           <span id={LABEL} className="min-w-0 text-lg font-medium">
@@ -84,7 +87,7 @@ export function NotificationsSection() {
             type="button"
             role="switch"
             aria-checked={on}
-            aria-labelledby={LABEL}
+            aria-labelledby={`${HEADING} ${LABEL}`}
             variant={on ? "secondary" : "outline"}
             loading={busy}
             onClick={() => void toggle()}
