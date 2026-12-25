@@ -14,8 +14,8 @@ import {
   turnPushOn,
 } from "@/lib/push-client";
 
-/** Why the switch is not on — each a key under `settings.notifications`. */
-type Note = "denied" | "ios" | "failed";
+/** Why the switch did not move — each a key under `settings.notifications`. */
+type Note = "denied" | "ios" | "failed" | "offFailed";
 
 /** Together these name the switch, which itself shows only its state. */
 const HEADING = "notifications-heading";
@@ -58,16 +58,24 @@ export function NotificationsSection() {
 
     setBusy(true);
     setNote(null);
-    if (on) {
-      await turnPushOff();
-      // `turnPushOff` swallows its errors, so ask the browser what happened.
-      setOn((await currentSubscription()) !== null);
-    } else {
-      const result = await turnPushOn();
-      setOn(result === "on");
-      if (result !== "on") setNote(result);
+    try {
+      if (on) {
+        await turnPushOff();
+        // `turnPushOff` swallows its errors, so ask the browser what happened.
+        const stillOn = (await currentSubscription()) !== null;
+        setOn(stillOn);
+        if (stillOn) setNote("offFailed");
+      } else {
+        const result = await turnPushOn();
+        setOn(result === "on");
+        if (result !== "on") setNote(result);
+      }
+    } catch (error) {
+      console.warn("Could not switch notifications:", error);
+      setNote(on ? "offFailed" : "failed");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   const Icon = on ? BellRingIcon : BellOffIcon;

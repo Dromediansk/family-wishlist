@@ -436,7 +436,8 @@
       "off": "Off",
       "denied": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
       "ios": "On iPhone, add the app to your Home Screen first (Share → “Add to Home Screen”), then turn notifications on there.",
-      "failed": "Couldn't turn notifications on. Try again."
+      "failed": "Couldn't turn notifications on. Try again.",
+      "offFailed": "Couldn't turn notifications off. Try again."
     },
     "language": {
       "title": "Language"
