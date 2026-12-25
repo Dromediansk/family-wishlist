@@ -92,6 +92,11 @@ test("somebody in no group creates one from Settings", async ({ browser }) => {
 test("the language is chosen in Settings", async ({ world }) => {
   const { page } = world.giver;
   await page.goto("/settings");
+  // Groups is the one section that grows, so it must not push the rest down.
+  const sections = page.getByRole("heading", { level: 2 });
+  await expect(sections.first()).toHaveText(sk.settings.language.title);
+  await expect(sections.last()).toHaveText(sk.settings.groups.title);
+
   await page.getByRole("button", { name: LOCALE_LABELS.en }).click();
 
   await expect(

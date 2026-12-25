@@ -45,9 +45,10 @@ export default async function SettingsPage() {
 
       <h1 className="text-2xl font-semibold text-balance">{t("title")}</h1>
 
-      <GroupsSection viewer={access.viewer} />
-      <NotificationsSection />
+      {/* Groups last: it is the only one that grows with the account. */}
       <LanguageSection />
+      <NotificationsSection />
+      <GroupsSection viewer={access.viewer} />
     </div>
   );
 }
@@ -59,10 +60,20 @@ async function GroupsSection({ viewer }: { viewer: Viewer }) {
     getErrorText(),
   ]);
   const groups = settingsGroups(viewer);
+  const canCreate = created < MAX_GROUPS_PER_ACCOUNT;
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold text-balance">{t("title")}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold text-balance">{t("title")}</h2>
+        {canCreate ? <CreateGroupDialog className="w-auto" /> : null}
+      </div>
+
+      {canCreate ? null : (
+        <p className="text-muted-foreground max-w-[62ch]">
+          {text("groupCap", { count: MAX_GROUPS_PER_ACCOUNT })}
+        </p>
+      )}
 
       {groups.length > 0 ? (
         <Card className="gap-0 py-2">
@@ -106,14 +117,6 @@ async function GroupsSection({ viewer }: { viewer: Viewer }) {
           </ul>
         </Card>
       ) : null}
-
-      {created < MAX_GROUPS_PER_ACCOUNT ? (
-        <CreateGroupDialog />
-      ) : (
-        <p className="text-muted-foreground max-w-[62ch]">
-          {text("groupCap", { count: MAX_GROUPS_PER_ACCOUNT })}
-        </p>
-      )}
     </section>
   );
 }

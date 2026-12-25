@@ -265,14 +265,17 @@ accepted:
 
 ## Settings
 
-`/settings` is where a person finds everything they set for themselves: their
-groups, notifications on this device, and the language. Those used to be split
+`/settings` is where a person finds everything they set for themselves: the
+language, notifications on this device, and their groups. Those used to be split
 between the account menu and the group title, so finding one meant knowing
 where it lived. What is left in the account menu is somewhere to go — *Čo
 kupujem*, *Nastavenia* — and signing out.
 
 - **One page, not an area with sub-pages.** Three short sections scroll; an
   index in front of them would only add taps.
+- **Groups come last, with *Vytvoriť skupinu* beside their heading.** It is the
+  only section that grows with the account; anywhere else it would push the
+  language, or the way to a new group, further down with every group joined.
 - **It links to a group's management page and does not absorb it.** Managing
   stays under `/g/[groupId]/family`, inside the segment that proves membership,
   and keeps its shortcut behind the group's title.

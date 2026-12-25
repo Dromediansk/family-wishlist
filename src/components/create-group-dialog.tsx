@@ -22,6 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionFailure } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 /** The one field, named for both the form data and the label. */
 const FIELD = "group-name";
@@ -30,7 +31,12 @@ const FIELD = "group-name";
  * Starts a group and makes the caller its admin. The name is all the client
  * sends; the owner comes from the session.
  */
-export function CreateGroupDialog() {
+export function CreateGroupDialog({
+  className,
+}: {
+  /** The trigger's own, for a place where a full-width button does not fit. */
+  className?: string;
+}) {
   const t = useTranslations("groups.create");
   const common = useTranslations("common");
   const router = useRouter();
@@ -66,7 +72,7 @@ export function CreateGroupDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button className="w-full sm:w-auto">
+        <Button className={cn("w-full sm:w-auto", className)}>
           <PlusIcon />
           {t("action")}
         </Button>
