@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BellOffIcon, BellRingIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { useBrowserValue } from "@/lib/browser";
 import {
   currentSubscription,
@@ -17,9 +16,10 @@ import {
 /** Why the switch did not move — each a key under `settings.notifications`. */
 type Note = "denied" | "ios" | "failed" | "offFailed";
 
-/** Together these name the switch, which itself shows only its state. */
+/** The first two together name the switch, which itself shows only its state. */
 const HEADING = "notifications-heading";
 const LABEL = "notifications-device";
+const SWITCH = "notifications-switch";
 
 /**
  * The Settings page's notifications section: one switch, for this browser.
@@ -78,8 +78,6 @@ export function NotificationsSection() {
     }
   }
 
-  const Icon = on ? BellRingIcon : BellOffIcon;
-
   return (
     <section className="space-y-4">
       <h2 id={HEADING} className="text-xl font-semibold text-balance">
@@ -87,22 +85,20 @@ export function NotificationsSection() {
       </h2>
       <Card className="gap-3 py-4">
         <div className="flex items-center justify-between gap-3">
-          <span id={LABEL} className="min-w-0 text-lg font-medium">
-            {t("device")}
-          </span>
-          <Button
-            type="button"
-            role="switch"
-            aria-checked={on}
-            aria-labelledby={`${HEADING} ${LABEL}`}
-            variant={on ? "secondary" : "outline"}
-            loading={busy}
-            onClick={() => void toggle()}
-            className="shrink-0"
+          <label
+            id={LABEL}
+            htmlFor={SWITCH}
+            className="min-w-0 flex-1 cursor-pointer text-lg font-medium"
           >
-            <Icon />
-            {on ? t("on") : t("off")}
-          </Button>
+            {t("device")}
+          </label>
+          <Switch
+            id={SWITCH}
+            aria-labelledby={`${HEADING} ${LABEL}`}
+            checked={on}
+            loading={busy}
+            onCheckedChange={() => void toggle()}
+          />
         </div>
         {note ? (
           <p role="status" className="text-muted-foreground max-w-[62ch]">
