@@ -20,7 +20,7 @@ told.
 - **Private circles, invite-only.** No directory, no search, no join request. A
   group you have not been given a link to is not addressable.
 - **Slovak and English.** Slovak is what it was written in and what an
-  unrecognised browser gets; English is chosen from the avatar menu, or by a
+  unrecognised browser gets; English is chosen in Settings, or by a
   browser that asks for it. Every user-facing string is in both, validation
   messages included.
 - **Grandparents on phones.** The primary reader has low vision and a small
@@ -147,6 +147,8 @@ Rationale, enforcement and the holes in full:
 - Membership is the only thing that decides who may see whom.
 - Names and roles are **per group**. An admin of one group is an ordinary
   member of another.
+- Anyone may change **their own** name in a group. Only an admin may change
+  somebody else's.
 - **A group always has at least one admin.** The last one cannot be demoted or
   removed.
 - **Only an admin may mint an invite.** The link is an unlimited-use key to

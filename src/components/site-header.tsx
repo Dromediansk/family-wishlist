@@ -7,9 +7,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { StickyHeader } from "@/components/sticky-header";
 import { getAccess, getAccountName } from "@/lib/data/access";
 import { getActivity } from "@/lib/data/activity";
-import { countGroupsCreatedBy } from "@/lib/data/groups";
 import { getPeerNames } from "@/lib/data/members";
-import { MAX_GROUPS_PER_ACCOUNT } from "@/lib/groups";
 import { isConfigured } from "@/lib/supabase";
 import type { Viewer } from "@/lib/types";
 
@@ -67,19 +65,12 @@ async function HeaderRight() {
   /*
    * The header spans every group, so the avatar wears the account-level name —
    * `preferredName`'s default, the label from whichever group the viewer joined
-   * first. Nothing here works out which group is current: the one control that
-   * names one is the group's own title, inside the segment that proves it.
-   *
-   * The cap is counted for a groupless account too. They are the likeliest
-   * person to press *Vytvoriť skupinu*, and an account that has created five
-   * and left them all has spent the budget all the same.
+   * first. Nothing here works out which group is current: only a group's own
+   * pages know that, inside the segment that proves it.
    */
-  const [name, created] = await Promise.all([
-    groupless
-      ? getAccountName(viewer)
-      : (getPeerNames(viewer).get(viewer.userId) ?? "?"),
-    countGroupsCreatedBy(viewer),
-  ]);
+  const name = groupless
+    ? await getAccountName(viewer)
+    : (getPeerNames(viewer).get(viewer.userId) ?? "?");
 
   return (
     <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -93,11 +84,7 @@ async function HeaderRight() {
           <ActivityBellSection viewer={viewer} />
         </Suspense>
       )}
-      <AccountMenu
-        name={name}
-        groups={viewer.groups}
-        canCreate={created < MAX_GROUPS_PER_ACCOUNT}
-      />
+      <AccountMenu name={name} groups={viewer.groups} />
     </div>
   );
 }

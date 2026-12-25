@@ -21,11 +21,11 @@ export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**
  * How the switcher names each language — always in the language it selects, so
- * the item is legible to the person who wants it even when the surrounding menu
- * is not.
+ * the label is legible to the person who wants it even when the rest of the
+ * screen is not.
  *
  * Deliberately **not** in the message catalogues: the pair reads the same in
- * both, and a translator finding "Use English" in `sk.json` would helpfully
+ * both, and a translator finding "English" in `sk.json` would helpfully
  * translate it and break the one property that makes it useful.
  */
 export const LOCALE_LABELS: Record<Locale, string> = {

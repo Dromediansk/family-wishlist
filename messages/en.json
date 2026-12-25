@@ -2,13 +2,9 @@
   "account": {
     "label": "Account – {name}",
     "buying": "What I'm buying",
+    "settings": "Settings",
     "manageGroup": "Manage group",
-    "signOut": "Sign out",
-    "notificationsOn": "Notifications: on",
-    "notificationsOff": "Notifications: off",
-    "notificationsDenied": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
-    "notificationsIos": "On iPhone, add the app to your Home Screen first (Share → “Add to Home Screen”), then turn notifications on there.",
-    "notificationsFailed": "Couldn't turn notifications on. Try again."
+    "signOut": "Sign out"
   },
   "activity": {
     "label": "What's new",
@@ -270,7 +266,7 @@
         "p1": "Everything below is necessary for the app to work — which is why there is no consent banner. None of it tracks you.",
         "auth": "<code>sb-*-auth-token*</code> and <code>sb-*-code-verifier</code> — your sign-in, and the safe completion of signing in through Google. The access token lasts an hour and is refreshed while you use the app.",
         "returnTo": "<code>wishlist-return-to</code> — ten minutes, not readable by JavaScript. It carries an opened invite across the sign-in and is deleted as soon as it has been used. This is what keeps the invite out of Google's hands.",
-        "locale": "<code>wishlist-locale</code> — a year, not readable by JavaScript. It remembers which language you chose in the menu. Until you choose one, the app follows your browser's language and no cookie is set.",
+        "locale": "<code>wishlist-locale</code> — a year, not readable by JavaScript. It remembers which language you chose. Until you choose one, the app follows your browser's language and no cookie is set.",
         "installPrompt": "<code>install_prompt_dismissed</code> in local storage — remembers that you dismissed the “add to home screen” prompt.",
         "p2": "Signing in is handled entirely on the server, so no session ever ends up in the browser's local storage."
       },
@@ -415,6 +411,37 @@
     "description": "Wishes that came true, and who granted them.",
     "empty": "You haven't received a gift yet.",
     "personLabel": "from:"
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back",
+    "groups": {
+      "title": "Groups",
+      "ownName": "Your name: {name}",
+      "rename": "Change name",
+      "renameIn": "Change name in {group}",
+      "manage": "Manage",
+      "manageIn": "Manage {group}"
+    },
+    "rename": {
+      "title": "Your name in {group}",
+      "description": "It applies to this group only, and everyone in it will see it.",
+      "label": "Name",
+      "save": "Save"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "device": "On this device",
+      "on": "On",
+      "off": "Off",
+      "denied": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
+      "ios": "On iPhone, add the app to your Home Screen first (Share → “Add to Home Screen”), then turn notifications on there.",
+      "failed": "Couldn't turn notifications on. Try again.",
+      "offFailed": "Couldn't turn notifications off. Try again."
+    },
+    "language": {
+      "title": "Language"
+    }
   },
   "setup": {
     "title": "One more step — connect a database",

@@ -13,8 +13,8 @@ import type { Viewer } from "@/lib/types";
  * membership id. Leaving a group therefore does not give the budget back.
  * docs/decisions/groups-and-invites.md#the-creation-cap
  *
- * Memoised like its siblings: the header asks on every route now, so a second
- * caller in the same render must not cost a second round trip.
+ * Memoised like its siblings, so a second caller in the same render does not
+ * cost a second round trip.
  */
 export const countGroupsCreatedBy = cache(
   async (viewer: Viewer): Promise<number> => {

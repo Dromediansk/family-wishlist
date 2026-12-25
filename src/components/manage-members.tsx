@@ -97,7 +97,15 @@ function MemberAdminRow({
   const t = useTranslations("members");
   const common = useTranslations("common");
   const [name, setName] = useState(member.name);
+  const [savedName, setSavedName] = useState(member.name);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+
+  // Members rename themselves while this page is open. An untouched field follows
+  // along, or it would offer to save the old name back; a begun edit is kept.
+  if (member.name !== savedName) {
+    setSavedName(member.name);
+    if (name === savedName) setName(member.name);
+  }
 
   const renamed = name.trim() !== member.name && name.trim() !== "";
 

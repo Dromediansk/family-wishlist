@@ -29,9 +29,9 @@ const HEADING = "min-w-0 text-2xl font-semibold text-balance break-words";
  * header this renders *inside* the segment that names one, so the page has
  * already proved the membership and there is nothing left to work out.
  *
- * `Spravovať skupinu` is here and not in the account menu because it is about
- * one group, and this is the only control that names one. A hidden menu item is
- * not a guard all the same — the page behind it re-checks.
+ * `Spravovať skupinu` is offered only where a group is named — here, and on its
+ * row in Settings. A hidden menu item is not a guard all the same: the page
+ * behind it re-checks.
  * docs/decisions/groups-and-invites.md#roles-are-per-group
  */
 export function GroupTitle({

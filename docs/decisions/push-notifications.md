@@ -60,6 +60,12 @@ line — *Pre: {owner} · Rezervované* — with neither the wish's title nor th
 claimer's name, even to a reader whose bell would show both. The full line stays
 in the bell, behind the reader's own unlock. A unit test pins it.
 
+## The switch is in Settings, and is about this browser
+
+The label says *on this device* because a subscription belongs to a browser:
+turning it on here does nothing for the same person's other phone.
+[Settings](ui-patterns.md#settings)
+
 ## A shared device must not inherit an account
 
 A subscription belongs to a browser, not a person. If it stayed linked to the

@@ -63,18 +63,10 @@ a real request, a real cookie or a real render.
 
 ## What nothing walks
 
-**Creating a group.** `world` inserts its group and both memberships with
-`service_role`, because the world has to exist before the first page loads. So
-`createGroup` (`src/app/actions/groups.ts`) is covered by neither suite: not by
-Vitest, which cannot reach a Server Action, and not here. That leaves its
-[creation cap](groups-and-invites.md#the-creation-cap), the admin membership it
-writes beside the group, and its Zod validation unexercised end to end.
-
-It is left that way on purpose — the scope above is journeys plus the one rule,
-and this is a fixture shortcut rather than a journey nobody thought of. If it is
-ever wanted, it is a journey of its own: `createAccount` a fresh, groupless
-person, land them on `/start`, create a group through the form, and assert the
-grid shows them as its admin.
+**The [creation cap](groups-and-invites.md#the-creation-cap).** Creating a group
+is walked by `e2e/journeys/settings.spec.ts`, but nothing reaches the sixth one:
+Vitest cannot call a Server Action, and a refusal is not a journey. The same
+goes for the action's Zod validation.
 
 ## Running it
 

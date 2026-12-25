@@ -2,13 +2,9 @@
   "account": {
     "label": "Účet – {name}",
     "buying": "Čo kupujem",
+    "settings": "Nastavenia",
     "manageGroup": "Spravovať skupinu",
-    "signOut": "Odhlásiť sa",
-    "notificationsOn": "Upozornenia: zapnuté",
-    "notificationsOff": "Upozornenia: vypnuté",
-    "notificationsDenied": "Upozornenia sú v tomto prehliadači zablokované. Povoľ ich v nastaveniach stránky a skús to znova.",
-    "notificationsIos": "Na iPhone najprv pridaj appku na plochu (ikona zdieľania → „Add to Home Screen“) a upozornenia zapni v nej.",
-    "notificationsFailed": "Upozornenia sa nepodarilo zapnúť. Skús to znova."
+    "signOut": "Odhlásiť sa"
   },
   "activity": {
     "label": "Novinky",
@@ -270,7 +266,7 @@
         "p1": "Všetko nižšie je nevyhnutné na fungovanie appky — preto tu nie je žiadna lišta so súhlasom. Nič z toho ťa nesleduje.",
         "auth": "<code>sb-*-auth-token*</code> a <code>sb-*-code-verifier</code> — tvoje prihlásenie a bezpečné dokončenie prihlasovania cez Google. Prístupový token platí hodinu a obnovuje sa počas používania.",
         "returnTo": "<code>wishlist-return-to</code> — desať minút, neprístupné JavaScriptu. Prenesie otvorenú pozvánku cez prihlásenie a hneď po použití sa maže. Pozvánka takto neprechádza Googlom.",
-        "locale": "<code>wishlist-locale</code> — rok, neprístupné JavaScriptu. Pamätá si, ktorý jazyk máš vybratý v menu. Kým si nevyberieš, appka sa riadi jazykom prehliadača a žiadne cookie nevzniká.",
+        "locale": "<code>wishlist-locale</code> — rok, neprístupné JavaScriptu. Pamätá si, ktorý jazyk máš vybratý. Kým si nevyberieš, appka sa riadi jazykom prehliadača a žiadne cookie nevzniká.",
         "installPrompt": "<code>install_prompt_dismissed</code> v lokálnom úložisku — pamätá si, že ponuka „pridať na plochu“ bola odmietnutá.",
         "p2": "Prihlásenie sa odbavuje celé na serveri, takže v lokálnom úložisku prehliadača nikdy neskončí žiadna prihlasovacia session."
       },
@@ -415,6 +411,37 @@
     "description": "Splnené želania a kto ti ich daroval.",
     "empty": "Zatiaľ ti nikto nič nedaroval.",
     "personLabel": "od:"
+  },
+  "settings": {
+    "title": "Nastavenia",
+    "back": "Späť",
+    "groups": {
+      "title": "Skupiny",
+      "ownName": "Tvoje meno: {name}",
+      "rename": "Zmeniť meno",
+      "renameIn": "Zmeniť meno v skupine {group}",
+      "manage": "Spravovať",
+      "manageIn": "Spravovať skupinu {group}"
+    },
+    "rename": {
+      "title": "Tvoje meno v skupine {group}",
+      "description": "Platí len v tejto skupine a uvidia ho všetci v nej.",
+      "label": "Meno",
+      "save": "Uložiť"
+    },
+    "notifications": {
+      "title": "Upozornenia",
+      "device": "Na tomto zariadení",
+      "on": "Zapnuté",
+      "off": "Vypnuté",
+      "denied": "Upozornenia sú v tomto prehliadači zablokované. Povoľ ich v nastaveniach stránky a skús to znova.",
+      "ios": "Na iPhone najprv pridaj appku na plochu (ikona zdieľania → „Add to Home Screen“) a upozornenia zapni v nej.",
+      "failed": "Upozornenia sa nepodarilo zapnúť. Skús to znova.",
+      "offFailed": "Upozornenia sa nepodarilo vypnúť. Skús to znova."
+    },
+    "language": {
+      "title": "Jazyk"
+    }
   },
   "setup": {
     "title": "Ešte krok — pripoj databázu",

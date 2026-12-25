@@ -56,31 +56,32 @@ test("notifications are saved for this browser and forgotten on sign-out", async
     .grantPermissions(["notifications"], { origin: BASE_URL });
   await page.addInitScript(standInPushService);
 
-  await page.goto(`/g/${world.groupId}`);
+  await page.goto("/settings");
 
-  const menu = page.getByRole("button", {
-    name: sk.account.label.replace("{name}", world.giver.name),
-  });
-
-  await menu.click();
-  await page.getByRole("menu").waitFor();
-  const toggle = page.getByRole("menuitemcheckbox", {
-    name: sk.account.notificationsOff,
+  const toggle = page.getByRole("switch", {
+    // Both halves: heard on its own, "on this device" does not say what is.
+    name: `${sk.settings.notifications.title} ${sk.settings.notifications.device}`,
   });
   // A reused local dev server started without VAPID keys hides the switch —
-  // playwright.config.ts. CI always starts its own, with keys.
+  // playwright.config.ts. CI always starts its own, with keys. The switch only
+  // appears once hydrated, so its absence is waited for rather than glanced at.
+  const offered = await toggle
+    .waitFor({ timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false);
   test.skip(
-    !process.env.CI && !(await toggle.isVisible()),
+    !process.env.CI && !offered,
     "Dev server on :3100 has no VAPID keys; restart it or let Playwright start one.",
   );
   await toggle.click();
-  await expect(
-    page.getByRole("menuitemcheckbox", { name: sk.account.notificationsOn }),
-  ).toBeVisible();
+  await expect(toggle).toBeChecked();
   await expect.poll(() => subscriptionsOf(world.giver.userId)).toBe(1);
 
-  await page.keyboard.press("Escape");
-  await menu.click();
+  await page
+    .getByRole("button", {
+      name: sk.account.label.replace("{name}", world.giver.name),
+    })
+    .click();
   await page.getByRole("menuitem", { name: sk.account.signOut }).click();
 
   await expect(page).toHaveURL(`${BASE_URL}/`);

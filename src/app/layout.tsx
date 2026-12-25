@@ -104,6 +104,7 @@ const CLIENT_NAMESPACES = [
   "invites",
   "members",
   "notes",
+  "settings",
   "wishes",
 ];
 

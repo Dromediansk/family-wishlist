@@ -10,9 +10,8 @@ import { LOCALE_LABELS, otherLocale } from "@/i18n/config";
  * right-hand half when nobody is signed in, which is the only chrome a stranger
  * gets — and the reason `setLocale` was built to need no caller.
  *
- * The same offer as the avatar menu's item in `account-menu.tsx`, in the shape a
- * menu cannot use. Why they are two components rather than one, and what is
- * shared so nothing drifts: docs/decisions/ui-patterns.md#language
+ * Signed in, both languages are listed on the Settings page instead —
+ * `language-section.tsx`. docs/decisions/ui-patterns.md#language
  */
 export async function LocaleSwitcher() {
   const other = otherLocale(await getLocale());
@@ -23,7 +22,7 @@ export async function LocaleSwitcher() {
       {/*
        * `lang` because the label is deliberately written in the language it
        * selects while the document says the other — without it a screen reader
-       * reads "Použiť slovenčinu" in an English voice. The flags are decorative,
+       * reads "Slovensky" in an English voice. The flags are decorative,
        * so that label is also the button's only accessible name: it cannot be
        * hidden on narrow screens the way the header's other labels are.
        */}

@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { firstIssue, getErrorText } from "@/i18n/errors";
-import { requireGroupAdmin } from "@/lib/data/access";
+import { firstIssue, getErrorText, type ErrorKey } from "@/i18n/errors";
+import { requireGroup, requireGroupAdmin } from "@/lib/data/access";
 import { countGroupAdmins, getMembershipRole } from "@/lib/data/members";
 import { notifyChanged } from "@/lib/realtime";
 import { getSupabase } from "@/lib/supabase";
-import type { ActionResult } from "@/lib/types";
+import type { ActionResult, GroupContext } from "@/lib/types";
 
 // Message keys under the `errors` namespace, not sentences: a schema is built
 // before any request has a language. docs/decisions/language.md
@@ -21,6 +21,42 @@ const nameSchema = z
 const idSchema = z.uuid("invalidMember");
 const roleSchema = z.enum(["admin", "member"]);
 
+/**
+ * Validates and writes one membership's name, once the caller has settled whose
+ * it is. Not exported: every export of this file is reachable by direct POST,
+ * and this one checks no permission.
+ */
+async function writeName(
+  ctx: GroupContext,
+  membershipId: string,
+  newName: string,
+  gone: ErrorKey,
+): Promise<ActionResult> {
+  const text = await getErrorText();
+
+  const name = nameSchema.safeParse(newName);
+  if (!name.success) {
+    const issue = firstIssue(name.error);
+    return { ok: false, error: text(issue.key, issue.params) };
+  }
+
+  // Names are not unique: identity is the membership row, this is a label on
+  // a card.
+  const { data, error } = await getSupabase()
+    .from("memberships")
+    .update({ name: name.data })
+    .eq("id", membershipId)
+    .eq("group_id", ctx.groupId)
+    .select("id");
+
+  if (error) return { ok: false, error: error.message };
+  if (!data || data.length === 0) return { ok: false, error: text(gone) };
+
+  revalidatePath("/", "layout");
+  await notifyChanged([ctx.groupId]);
+  return { ok: true };
+}
+
 export async function renameMember(
   groupId: string,
   membershipId: string,
@@ -29,35 +65,33 @@ export async function renameMember(
   const permitted = await requireGroupAdmin(groupId);
   if (!permitted.ok) return permitted;
 
-  const text = await getErrorText();
-
   const id = idSchema.safeParse(membershipId);
-  if (!id.success) return { ok: false, error: text("invalidMember") };
-
-  const name = nameSchema.safeParse(newName);
-  if (!name.success) {
-    const issue = firstIssue(name.error);
-    return { ok: false, error: text(issue.key, issue.params) };
+  if (!id.success) {
+    const text = await getErrorText();
+    return { ok: false, error: text("invalidMember") };
   }
 
-  const supabase = getSupabase();
-  // Names are not unique: identity is the membership row, this is a label on
-  // a card.
-  const { data, error } = await supabase
-    .from("memberships")
-    .update({ name: name.data })
-    .eq("id", id.data)
-    .eq("group_id", permitted.ctx.groupId)
-    .select("id");
+  return writeName(permitted.ctx, id.data, newName, "memberGone");
+}
 
-  if (error) return { ok: false, error: error.message };
-  if (!data || data.length === 0) {
-    return { ok: false, error: text("memberGone") };
-  }
+/**
+ * What the caller is called in one group — theirs to choose, admin or not.
+ *
+ * Takes no membership id: the row comes from the context `requireGroup` proved,
+ * so there is no way to ask for somebody else's. Renaming others is
+ * `renameMember`'s, and an admin's.
+ * docs/decisions/groups-and-invites.md#names-are-per-group
+ */
+export async function renameSelf(
+  groupId: string,
+  newName: string,
+): Promise<ActionResult> {
+  const permitted = await requireGroup(groupId);
+  if (!permitted.ok) return permitted;
+  const { ctx } = permitted;
 
-  revalidatePath("/", "layout");
-  await notifyChanged([permitted.ctx.groupId]);
-  return { ok: true };
+  // No row means they were removed between the check and the write.
+  return writeName(ctx, ctx.membershipId, newName, "notYourGroup");
 }
 
 export async function setMemberRole(

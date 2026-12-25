@@ -16,7 +16,7 @@ import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, LOCALES } from "@/i18n/config";
  * what finally reaches it there; no group to enter; no row to write, so no
  * `WHERE` clause;
  * and no `notifyChanged`, because nothing changed for anybody else — pinging
- * the group would re-render every other member's tab over one person's menu.
+ * the group would re-render every other member's tab over one person's setting.
  *
  * Steps 3 and 5 still apply: the input is validated, and the whole layout is
  * revalidated so every string on screen comes back in the new language.

@@ -32,8 +32,8 @@ so. It never says who reserved it.
   both sides keep a permanent record of it.
 - **Everything is live.** Changes appear in every other open tab within about a
   second — without the app ever saying what changed.
-- **Slovak or English.** It opens in whichever your browser asks for, and one
-  item in the avatar menu switches it.
+- **Slovak or English.** It opens in whichever your browser asks for, and
+  Settings switches it.
 - **Installable.** Add it to a phone's home screen and it opens like any other
   app.
 
